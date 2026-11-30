@@ -1,19 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { adminNav, canAccessNavItem, findNavItem, getVisibleNavGroups } from './nav';
 
-// Danh sách trang moderator được xem trước khi tổ chức lại menu (MODERATOR_PAGES cũ). Không đổi nếu chưa có quyết định quyền.
-const MODERATOR_ROUTES = [
-  '/',
-  '/moderation',
-  '/alerts',
-  '/audit',
-  '/search-monitor',
-  '/search-jobs',
-  '/recommend-jobs',
-];
-
-const routesFor = (role: string) =>
-  getVisibleNavGroups(role)
+const routesFor = (role: string, modules?: readonly string[]) =>
+  getVisibleNavGroups(role, modules)
     .flatMap((group) => group.items)
     .map((item) => item.href);
 
@@ -21,12 +10,18 @@ describe('menu admin', () => {
   it('superadmin thấy đủ 15 route, không trùng', () => {
     const routes = routesFor('superadmin');
     expect(routes).toHaveLength(15);
-    expect(new Set(routes).size).toBe(15);
+    expect(new Set(routes).size).toBe(routes.length);
     expect(routes).toContain('/booking-funnel');
   });
 
-  it('moderator chỉ thấy đúng các trang đã có từ trước', () => {
-    expect(routesFor('moderator').sort()).toEqual([...MODERATOR_ROUTES].sort());
+  it('moderator chỉ thấy tổng quan và module được cấp', () => {
+    expect(routesFor('moderator', ['/moderation', '/search-jobs'])).toEqual([
+      '/',
+      '/moderation',
+      '/search-jobs',
+    ]);
+    expect(routesFor('moderator', [])).toEqual(['/']);
+    expect(routesFor('moderator', ['/staff'])).toEqual(['/']);
   });
 
   it('vai trò khác không thấy trang nào', () => {

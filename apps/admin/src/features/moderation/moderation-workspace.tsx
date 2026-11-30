@@ -1,5 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
+import { useContext } from 'react';
 import { moderationApi, useApiSession } from '@tripflix/api-client';
 import { vi } from '@tripflix/i18n';
 import { MetricStrip } from '@/ui/metric-strip';
@@ -7,6 +8,7 @@ import { TabPanel, Tabs } from '@/ui/tabs';
 import { readEnumParam } from '@/ui/url-params';
 import { useUrlParams } from '@/ui/use-url-params';
 import { AdminApiError } from '../shell/api-state';
+import { AdminModulesContext } from '../shell/module-access';
 import { AppealQueue } from './appeal-queue';
 import { CoverOcrMonitor } from './cover-ocr-monitor';
 import { FailedScans } from './failed-scans';
@@ -26,7 +28,10 @@ const reviewText = vi.moderation.review;
  */
 export function ModerationWorkspace() {
   const { user } = useApiSession();
-  const tabs = user?.role === 'superadmin' ? MODERATION_TABS : MODERATION_TABS.filter((id) => id !== 'settings');
+  const modules = useContext(AdminModulesContext);
+  const tabs = MODERATION_TABS.filter(
+    (id) => (id !== 'settings' || user?.role === 'superadmin') && (id !== 'log' || modules.includes('/audit')),
+  );
   const { params, update } = useUrlParams();
   const tab = readEnumParam(params.get('tab'), tabs, 'queue');
   const view = params.get('view');

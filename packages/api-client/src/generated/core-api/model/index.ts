@@ -38,6 +38,8 @@ export * from './adminModerationControllerQueueSource';
 export * from './adminModerationControllerQueueStatus';
 export * from './adminModerationControllerQueueTargetType';
 export * from './adminModerationControllerQueueView';
+export * from './adminModule';
+export * from './adminModulesDto';
 export * from './adminOrdersControllerAnomaliesParams';
 export * from './adminOrdersControllerProductsKind';
 export * from './adminOrdersControllerProductsParams';

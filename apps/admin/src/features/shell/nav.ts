@@ -145,9 +145,15 @@ export const adminNavGroups: readonly AdminNavGroup[] = [
 
 export const adminNav: readonly AdminNavItem[] = adminNavGroups.flatMap((group) => group.items);
 
-export function canAccessNavItem(role: string | undefined, item: AdminNavItem): boolean {
+export function canAccessNavItem(
+  role: string | undefined,
+  item: AdminNavItem,
+  modules: readonly string[] = [],
+): boolean {
   if (role === 'superadmin') return true;
-  return role === 'moderator' && item.minRole === 'moderator';
+  return (
+    role === 'moderator' && item.minRole === 'moderator' && (item.href === '/' || modules.includes(item.href))
+  );
 }
 
 export function findNavItem(label: MessageKey): AdminNavItem | undefined {
@@ -155,9 +161,15 @@ export function findNavItem(label: MessageKey): AdminNavItem | undefined {
 }
 
 /** Nhóm và mục mà vai trò này được thấy; nhóm rỗng bị bỏ. */
-export function getVisibleNavGroups(role: string | undefined): AdminNavGroup[] {
+export function getVisibleNavGroups(
+  role: string | undefined,
+  modules: readonly string[] = [],
+): AdminNavGroup[] {
   return adminNavGroups
-    .map((group) => ({ ...group, items: group.items.filter((item) => canAccessNavItem(role, item)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => canAccessNavItem(role, item, modules)),
+    }))
     .filter((group) => group.items.length > 0);
 }
 

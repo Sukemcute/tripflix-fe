@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { moderationApi, useApiSession } from '@tripflix/api-client';
 import { adminControllerGetMe } from '@tripflix/api-client/core-api/admin/admin';
+import { adminModuleAccessControllerGetEffective } from '@tripflix/api-client/core-api/admin-module-access/admin-module-access';
 import { useMutation, useQuery, useQueryClient, useIsFetching } from '@tanstack/react-query';
 import { vi } from '@tripflix/i18n';
 import Image from 'next/image';
@@ -12,6 +13,7 @@ import { CloseIcon, LogoutIcon, MenuIcon, RefreshIcon } from '@/ui/icons';
 import { SidebarNav } from '@/ui/sidebar-nav';
 import { AdminApiError } from './api-state';
 import { getVisibleNavGroups } from './nav';
+import { AdminModulesContext } from './module-access';
 import { LoadingState } from './operations-ui';
 import { useAdminRealtime } from './use-admin-realtime';
 
@@ -47,7 +49,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const menuOpen = menuPath === pathname;
   const setMenuOpen = (open: boolean) => setMenuPath(open ? pathname : null);
   const isStaff = user?.role === 'moderator' || user?.role === 'superadmin';
-  const status = useAdminRealtime(isReady && isStaff);
+  const access = useQuery({
+    queryKey: ['admin', 'module-access', 'effective', user?.id],
+    enabled: isReady && user?.role === 'moderator',
+    queryFn: async ({ signal }) => (await adminModuleAccessControllerGetEffective({ signal })).data.modules,
+    refetchInterval: 30_000,
+  });
+  const groups = getVisibleNavGroups(user?.role, access.data);
+  const modules = groups.flatMap((group) => group.items.map((item) => item.href));
+  const hasModeration = modules.includes('/moderation');
+  const status = useAdminRealtime(isReady && (hasModeration || modules.includes('/audit')));
   const profile = useQuery({
     queryKey: ['admin', 'me', user?.id],
     enabled: isReady && isStaff,
@@ -55,7 +66,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   });
   const stats = useQuery({
     queryKey: ['moderation', 'stats'],
-    enabled: isReady && isStaff,
+    enabled: isReady && hasModeration,
     queryFn: ({ signal }) => moderationApi.stats(signal),
     refetchInterval: 30_000,
   });
@@ -137,7 +148,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <Logo />
         <SidebarNav
           label={copy.navigation}
-          groups={getVisibleNavGroups(user.role)}
+          groups={groups}
           pathname={pathname}
           counts={{ '/moderation': stats.data?.pendingTotal }}
         />
@@ -157,14 +168,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <output
-              className="flex min-w-0 flex-1 items-center gap-2 px-1 text-xs text-text-muted"
-              aria-live="polite"
-              title={realtime.full}
-            >
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${realtime.dot}`} aria-hidden="true" />
-              <span className="truncate">{realtime.short}</span>
-            </output>
+            {(hasModeration || modules.includes('/audit')) && (
+              <output
+                className="flex min-w-0 flex-1 items-center gap-2 px-1 text-xs text-text-muted"
+                aria-live="polite"
+                title={realtime.full}
+              >
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${realtime.dot}`} aria-hidden="true" />
+                <span className="truncate">{realtime.short}</span>
+              </output>
+            )}
             <AdminButton
               variant="ghost"
               size="icon"
@@ -199,16 +212,25 @@ export function AdminShell({ children }: { children: ReactNode }) {
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </AdminButton>
-          <Image src="/brand/tripflix-logo.svg" alt={vi.admin.title} width={67} height={20} className="h-5 w-auto" />
+          <Image
+            src="/brand/tripflix-logo.svg"
+            alt={vi.admin.title}
+            width={67}
+            height={20}
+            className="h-5 w-auto"
+          />
         </header>
         <main id="admin-content" className="focus:outline-none" tabIndex={-1}>
           <AdminApiError error={logout.error} />
           <AdminApiError error={profile.error} retry={() => void profile.refetch()} />
-          {profile.isPending ? (
+          <AdminApiError error={access.error} retry={() => void access.refetch()} />
+          {profile.isPending || (user.role === 'moderator' && access.isPending) ? (
             <LoadingState />
-          ) : profile.data ? (
+          ) : profile.data && (user.role === 'superadmin' || access.data) ? (
             // Trang dùng useSearchParams (trạng thái trên URL) cần ranh giới Suspense.
-            <Suspense fallback={<LoadingState />}>{children}</Suspense>
+            <AdminModulesContext.Provider value={modules}>
+              <Suspense fallback={<LoadingState />}>{children}</Suspense>
+            </AdminModulesContext.Provider>
           ) : null}
         </main>
       </div>

@@ -17,6 +17,7 @@ import { TabPanel, Tabs } from '@/ui/tabs';
 import { readEnumParam, readPageParam } from '@/ui/url-params';
 import { useUrlParams } from '@/ui/use-url-params';
 import { AdminApiError } from '../shell/api-state';
+import { ModuleAccessDialog } from './module-access-dialog';
 const copy = vi.adminOperations;
 const roles = { member: copy.member, moderator: copy.moderator, superadmin: copy.superadmin };
 const ROLE_FILTERS = ['', 'member', 'moderator', 'superadmin'] as const;
@@ -44,6 +45,7 @@ export function StaffManagement() {
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [moduleScope, setModuleScope] = useState<{ id: string; name: string } | null>(null);
   const [pendingAction, setPendingAction] = useState<{ member: AdminUserDto; action: StaffAction } | null>(
     null,
   );
@@ -138,6 +140,14 @@ export function StaffManagement() {
           <span className="text-xs text-text-muted">{copy.protected}</span>
         ) : (
           <div className="flex flex-wrap gap-2">
+            {member.role === 'moderator' && (
+              <AdminButton
+                size="sm"
+                onClick={() => setModuleScope({ id: member.id, name: member.displayName })}
+              >
+                Module bổ sung
+              </AdminButton>
+            )}
             {(
               [
                 member.role === 'moderator' ? 'revoke' : 'grant',
@@ -277,9 +287,20 @@ export function StaffManagement() {
               rows={PERMISSIONS}
               getRowId={(row) => row[0]}
             />
+            <AdminButton onClick={() => setModuleScope({ id: 'moderator', name: copy.moderator })}>
+              Chọn module cho Kiểm duyệt viên
+            </AdminButton>
           </div>
         )}
       </TabPanel>
+      {moduleScope && (
+        <ModuleAccessDialog
+          key={moduleScope.id}
+          scope={moduleScope.id}
+          name={moduleScope.name}
+          onClose={() => setModuleScope(null)}
+        />
+      )}
       {creating && (
         <AdminDialog
           title={copy.createStaff}
