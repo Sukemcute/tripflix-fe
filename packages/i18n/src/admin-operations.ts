@@ -4,6 +4,8 @@ export const adminOperations = {
   skip: 'Đến nội dung chính',
   menu: 'Mở điều hướng',
   closeMenu: 'Đóng điều hướng',
+  collapseSidebar: 'Thu gọn sidebar',
+  expandSidebar: 'Mở rộng sidebar',
   operations: 'Vận hành',
   platform: 'Nền tảng',
   management: 'Quản trị',

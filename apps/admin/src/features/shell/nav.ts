@@ -105,6 +105,13 @@ export const adminNavGroups: readonly AdminNavGroup[] = [
     label: operations.navGroups.system,
     items: [
       {
+        href: '/email-updates',
+        label: 'emailUpdates.title',
+        icon: 'emailUpdates',
+        minRole: 'superadmin',
+        description: vi.emailUpdates.description,
+      },
+      {
         href: '/analytics',
         label: 'admin.analytics',
         icon: 'analytics',

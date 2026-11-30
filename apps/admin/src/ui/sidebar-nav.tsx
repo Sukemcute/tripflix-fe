@@ -8,6 +8,13 @@ import { ChevronDownIcon, adminIcons } from './icons';
 import type { AdminNavGroup, AdminNavItem } from './nav-types';
 
 const STORAGE_KEY = 'tripflix-admin-nav-collapsed';
+const groupAccent: Record<AdminNavGroup['id'], string> = {
+  overview: 'bg-teal',
+  content: 'bg-coral',
+  commerce: 'bg-sun',
+  people: 'bg-teal',
+  system: 'bg-text-subtle',
+};
 
 function readCollapsed(): Record<string, boolean> {
   try {
@@ -34,11 +41,13 @@ function NavLink({
   item,
   pathname,
   count,
+  isCompact,
   onNavigate,
 }: {
   item: AdminNavItem;
   pathname: string;
   count?: number;
+  isCompact: boolean;
   onNavigate?: () => void;
 }) {
   const Icon = adminIcons[item.icon];
@@ -47,21 +56,32 @@ function NavLink({
     <Link
       href={item.href}
       aria-current={active ? 'page' : undefined}
+      title={isCompact ? t(item.label) : undefined}
       onClick={onNavigate}
       className={cn(
-        'flex h-8 items-center gap-2.5 rounded-adm border px-2.5 text-[13px]',
-        'transition-colors duration-150 ease-adm motion-reduce:transition-none',
+        'relative flex min-h-9 items-center gap-2.5 rounded-adm px-3 py-1 text-[13px]',
+        'transition-colors duration-150 ease-adm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sun motion-reduce:transition-none',
         active
-          ? 'border-border bg-background text-ink'
-          : 'border-transparent text-text-muted hover:bg-surface-muted hover:text-ink',
+          ? 'bg-teal-ink font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-coral-soft'
+          : 'text-white/80 hover:bg-white/10 hover:text-white',
+        isCompact && 'lg:justify-center lg:px-0',
       )}
     >
-      <span className={cn('shrink-0', active && 'text-teal-ink')}>
+      <span className={cn('shrink-0', active ? 'text-white' : 'text-white/65')}>
         <Icon />
       </span>
-      <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
+      <span className={cn('min-w-0 flex-1 truncate', isCompact && 'lg:sr-only')}>{t(item.label)}</span>
       {count !== undefined && (
-        <span className="min-w-5 rounded-adm-sm bg-surface-muted px-1.5 text-center text-xs text-ink tabular-nums">
+        <span
+          className={cn(
+            'min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 tabular-nums',
+            active ? 'bg-white/20 text-white' : 'bg-white/10 text-white/85',
+            isCompact &&
+              (count > 0
+                ? 'lg:absolute lg:top-0.5 lg:right-0.5 lg:min-w-3.5 lg:bg-coral-tint lg:px-0.5 lg:text-[9px] lg:leading-3.5 lg:text-coral-ink'
+                : 'lg:hidden'),
+          )}
+        >
           {count}
         </span>
       )}
@@ -78,12 +98,14 @@ export function SidebarNav({
   pathname,
   counts = {},
   label,
+  isCompact = false,
   onNavigate,
 }: {
   groups: readonly AdminNavGroup[];
   pathname: string;
   counts?: Partial<Record<string, number>>;
   label: string;
+  isCompact?: boolean;
   onNavigate?: () => void;
 }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed);
@@ -95,13 +117,22 @@ export function SidebarNav({
     });
 
   return (
-    <nav aria-label={label} className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+    <nav
+      aria-label={label}
+      className={cn(
+        'min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 [scrollbar-color:var(--color-text-subtle)_transparent] [scrollbar-width:thin]',
+        isCompact && 'lg:space-y-2 lg:px-2',
+      )}
+    >
       {groups.map((group) => {
         const hasActive = group.items.some((item) => isActive(item, pathname));
         const isOpen = !group.label || hasActive || !collapsed[group.id];
         const listId = `admin-nav-${group.id}`;
         return (
-          <div key={group.id}>
+          <div
+            key={group.id}
+            className={cn(isCompact && group.label && 'lg:border-t lg:border-white/15 lg:pt-2')}
+          >
             {group.label && (
               <button
                 type="button"
@@ -109,18 +140,44 @@ export function SidebarNav({
                 aria-controls={listId}
                 onClick={() => toggle(group.id)}
                 disabled={hasActive}
-                className="mb-1 flex h-6 w-full items-center justify-between rounded-adm-sm px-2.5 text-xs text-text-muted transition-colors duration-150 ease-adm hover:text-ink disabled:cursor-default disabled:opacity-100 disabled:hover:text-text-muted"
+                className={cn(
+                  'mb-1 flex min-h-7 w-full items-center justify-between rounded-adm-sm px-3 text-left text-[11px] font-semibold uppercase tracking-wide',
+                  'transition-colors duration-150 ease-adm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sun motion-reduce:transition-none',
+                  hasActive ? 'text-white' : 'text-white/65 hover:bg-white/10 hover:text-white',
+                  'disabled:cursor-default',
+                  isCompact && 'lg:hidden',
+                )}
               >
-                {group.label}
-                <span className={cn('transition-transform duration-150 ease-adm', !isOpen && '-rotate-90')}>
+                <span className="flex items-center gap-2">
+                  <span
+                    className={cn('h-1.5 w-1.5 rounded-full', groupAccent[group.id])}
+                    aria-hidden="true"
+                  />
+                  {group.label}
+                </span>
+                <span
+                  className={cn(
+                    'transition-transform duration-150 ease-adm motion-reduce:transition-none',
+                    !isOpen && '-rotate-90',
+                  )}
+                >
                   <ChevronDownIcon width={14} height={14} />
                 </span>
               </button>
             )}
-            <ul id={listId} hidden={!isOpen} className="space-y-0.5">
+            <ul
+              id={listId}
+              className={cn('space-y-0.5', !isOpen && (isCompact ? 'hidden lg:block' : 'hidden'))}
+            >
               {group.items.map((item) => (
                 <li key={item.href}>
-                  <NavLink item={item} pathname={pathname} count={counts[item.href]} onNavigate={onNavigate} />
+                  <NavLink
+                    item={item}
+                    pathname={pathname}
+                    count={counts[item.href]}
+                    isCompact={isCompact}
+                    onNavigate={onNavigate}
+                  />
                 </li>
               ))}
             </ul>

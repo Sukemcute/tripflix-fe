@@ -46,5 +46,6 @@ describe('mentor demo discovery', () => {
       expect(getDemoAdminReturnPath(path)).toBe('/');
     expect(getDemoAdminReturnPath('/orders')).toBe('/orders');
     expect(getDemoAdminReturnPath('/moderation')).toBe('/moderation');
+    expect(getDemoAdminReturnPath('/email-updates')).toBe('/email-updates');
   });
 });

@@ -190,7 +190,15 @@ export const LogoutIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const EmailUpdatesIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </Icon>
+);
+
 export type AdminIconName =
+  | 'emailUpdates'
   | 'overview'
   | 'moderation'
   | 'alerts'
@@ -209,6 +217,7 @@ export type AdminIconName =
 
 export const adminIcons: Record<AdminIconName, (props: IconProps) => ReactNode> = {
   overview: OverviewIcon,
+  emailUpdates: EmailUpdatesIcon,
   moderation: ModerationIcon,
   alerts: AlertsIcon,
   audit: AuditIcon,

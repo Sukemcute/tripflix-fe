@@ -10,6 +10,7 @@ import { ApiErrorNotice } from '@/features/shared/api-state';
 import { ProfileInfoCard } from './account-profile';
 import { TravelPreferencesCard } from './travel-preferences';
 import { AccountSecurity } from './account-security';
+import { AccountEmailUpdates } from './account-email-updates';
 import { EmailVerificationNotice } from './email-verification-notice';
 import { ACCOUNT_TABS, type AccountTab } from './account-tabs';
 import { AvatarEditor } from './avatar-editor';
@@ -33,9 +34,10 @@ export function LiveAccount({ initialTab = 'profile' }: { initialTab?: AccountTa
 
   useEffect(() => {
     if (isReady && !user) {
-      router.replace('/login?returnTo=%2Faccount');
+      const returnTo = initialTab === 'email-updates' ? '/account?tab=email-updates' : '/account';
+      router.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
     }
-  }, [isReady, user, router]);
+  }, [isReady, user, router, initialTab]);
 
   if (!isReady || !user)
     return (
@@ -88,7 +90,9 @@ export function LiveAccount({ initialTab = 'profile' }: { initialTab?: AccountTa
             <ProfileInfoCard key={user.id} userId={user.id} />
           ) : tab === 'security' ? (
             <AccountSecurity key={user.id} userId={user.id} />
-          ) : null}
+          ) : (
+            <AccountEmailUpdates key={user.id} userId={user.id} isVerified={user.emailVerified === true} />
+          )}
         </div>
         {tab === 'profile' && (
           <div className="profile-travel">
@@ -103,6 +107,7 @@ export function LiveAccount({ initialTab = 'profile' }: { initialTab?: AccountTa
 const TAB_LABELS: Record<AccountTab, string> = {
   profile: vi.api.profileInfoTitle,
   security: vi.api.accountNavSecurity,
+  'email-updates': vi.emailUpdates.title,
 };
 
 const NAV_ICONS: Record<AccountTab | 'logout', ReactNode> = {
@@ -116,6 +121,12 @@ const NAV_ICONS: Record<AccountTab | 'logout', ReactNode> = {
     <>
       <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" />
       <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  'email-updates': (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
     </>
   ),
   logout: (
