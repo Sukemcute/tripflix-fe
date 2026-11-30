@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { POST } from './route';
+import { GET, POST } from './route';
 
 const ADMIN_ORIGIN = 'http://localhost:3200';
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
@@ -89,4 +89,25 @@ it('phiên làm việc stateless (SEC-02): không bị trần cứng 1000 sessio
     expect(response.status).toBe(204);
     expect(response.headers.get('set-cookie')).toMatch(/tripflix-admin=[^;]+;.*HttpOnly/i);
   }
+});
+
+// Chưa có phiên: đường dẫn được phép trả 401 (chờ đăng nhập), đường dẫn không nằm trong danh sách trả 404.
+function call(method: 'GET' | 'POST' | 'DELETE', path: string[]) {
+  const request = new NextRequest(`${ADMIN_ORIGIN}/bff/api/${path.join('/')}`, {
+    method,
+    headers: method === 'GET' ? {} : { origin: ADMIN_ORIGIN },
+  });
+  return (method === 'GET' ? GET : POST)(request, { params: Promise.resolve({ path }) } as never);
+}
+
+it('xuất báo cáo (TF123): cho đi qua xin xuất, danh sách, chi tiết và link tải; chặn đường dẫn khác', async () => {
+  const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  expect((await call('POST', ['analytics', 'exports'])).status).toBe(401);
+  expect((await call('GET', ['analytics', 'exports'])).status).toBe(401);
+  expect((await call('GET', ['analytics', 'exports', id])).status).toBe(401);
+  expect((await call('GET', ['analytics', 'exports', id, 'download'])).status).toBe(401);
+  expect((await call('GET', ['analytics', 'exports', id, 'khac'])).status).toBe(404);
+  expect((await call('GET', ['analytics', 'exports', 'khong-phai-uuid'])).status).toBe(404);
+  expect((await call('POST', ['analytics', 'exports', id])).status).toBe(404);
+  expect((await call('DELETE', ['analytics', 'exports', id])).status).toBe(404);
 });
