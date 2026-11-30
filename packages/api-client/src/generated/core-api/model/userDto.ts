@@ -10,6 +10,8 @@ export interface UserDto {
   id: string;
   email: string;
   displayName: string;
+  /** @tên công khai, duy nhất, chữ thường */
+  username: string;
   role: UserDtoRole;
   createdAt: string;
 }

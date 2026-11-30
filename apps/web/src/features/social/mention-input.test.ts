@@ -64,8 +64,8 @@ describe('mention-input', () => {
   describe('insertMentionTag', () => {
     it('chèn tag vào đầu chuỗi', () => {
       const text = '@';
-      const result = insertMentionTag(text, 1, { id: 'u1', displayName: 'Huy Thành' });
-      expect(result.newText).toBe('@Huy Thành ');
+      const result = insertMentionTag(text, 1, { id: 'u1', username: 'huy_thanh' });
+      expect(result.newText).toBe('@huy_thanh ');
       expect(result.newCursor).toBe(11);
       expect(result.newMentions).toEqual([
         { userId: 'u1', offset: 0, length: 10 },
@@ -74,8 +74,8 @@ describe('mention-input', () => {
 
     it('thay thế từ khoá đang gõ và giữ lại phần văn bản phía sau', () => {
       const text = 'Gặp @tha vào chiều nay';
-      const result = insertMentionTag(text, 8, { id: 'u2', displayName: 'Thành' });
-      expect(result.newText).toBe('Gặp @Thành  vào chiều nay');
+      const result = insertMentionTag(text, 8, { id: 'u2', username: 'thanh' });
+      expect(result.newText).toBe('Gặp @thanh  vào chiều nay');
       expect(result.newMentions).toEqual([
         { userId: 'u2', offset: 4, length: 6 },
       ]);
@@ -87,11 +87,11 @@ describe('mention-input', () => {
       const result = insertMentionTag(
         text,
         7,
-        { id: 'u_alice', displayName: 'Alice' },
+        { id: 'u_alice', username: 'alice' },
         existingMentions,
       );
-      // "@a" (length 2) thay bằng "@Alice " (length 7) -> delta = +5
-      expect(result.newText).toBe('Chào @Alice  và @Bob nhé');
+      // "@a" (length 2) thay bằng "@alice " (length 7) -> delta = +5
+      expect(result.newText).toBe('Chào @alice  và @Bob nhé');
       expect(result.newMentions).toEqual([
         { userId: 'u_alice', offset: 5, length: 6 },
         { userId: 'u_bob', offset: 16, length: 4 },
@@ -261,16 +261,16 @@ describe('mention-input', () => {
     it('tính offset/length chuẩn UTF-16 code units khi có emoji trước tag', () => {
       // '😀 ' dài 3 UTF-16 code units (emoji = 2 + space = 1) -> '@' ở index 3, cursor sau '@' là 4
       const text = '😀 @';
-      const inserted = insertMentionTag(text, 4, { id: 'u1', displayName: 'Nguyễn An' });
-      expect(inserted.newText).toBe('😀 @Nguyễn An ');
+      const inserted = insertMentionTag(text, 4, { id: 'u1', username: 'nguyen_an' });
+      expect(inserted.newText).toBe('😀 @nguyen_an ');
       expect(inserted.newMentions).toEqual([{ userId: 'u1', offset: 3, length: 10 }]);
-      expect(inserted.newText.slice(3, 13)).toBe('@Nguyễn An');
+      expect(inserted.newText.slice(3, 13)).toBe('@nguyen_an');
 
       // Chèn thêm emoji '🎉' (+2 UTF-16 code units) vào trước tag
       const edited = '🎉' + inserted.newText;
       const updated = updateMentionsOnTextChange(inserted.newText, edited, inserted.newMentions, 2);
       expect(updated).toEqual([{ userId: 'u1', offset: 5, length: 10 }]);
-      expect(edited.slice(5, 15)).toBe('@Nguyễn An');
+      expect(edited.slice(5, 15)).toBe('@nguyen_an');
     });
 
     it('loại bỏ mention có độ dài cắt đôi cặp surrogate (UTF-16)', () => {

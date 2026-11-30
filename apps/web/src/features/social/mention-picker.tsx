@@ -72,6 +72,7 @@ export function resolveMentionPickerState(params: {
 export interface MentionUserItem {
   id: string;
   displayName: string;
+  username: string;
 }
 
 export interface MentionPickerProps {
@@ -335,7 +336,10 @@ export function MentionPicker({
                     }}
                   />
                 </span>
-                <span className={styles.userName}>{user.displayName}</span>
+                <span className={styles.userText}>
+                  <span className={styles.userName}>{user.displayName}</span>
+                  <span className={styles.userHandle}>@{user.username}</span>
+                </span>
               </button>
             );
           })}

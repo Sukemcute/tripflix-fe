@@ -94,6 +94,7 @@ describe('buildProfileMetadata', () => {
   const sampleProfile = {
     id: 'user 1',
     displayName: 'Mai',
+    username: 'mai',
     followerCount: 1200,
     followingCount: 3,
     likeCount: 9,

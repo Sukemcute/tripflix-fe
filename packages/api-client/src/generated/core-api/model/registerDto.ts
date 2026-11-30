@@ -18,6 +18,13 @@ export interface RegisterDto {
   password?: string;
   /** @maxLength 30 */
   displayName: string;
+  /**
+   * Không gửi thì tự sinh từ tên hiển thị. Đã có người dùng: 409
+   * @minLength 3
+   * @maxLength 30
+   * @pattern ^[a-z0-9_][a-z0-9_.]{1,28}[a-z0-9_]$
+   */
+  username?: string;
   registrationId: string;
   /** @pattern ^[0-9]{8}$ */
   code: string;
