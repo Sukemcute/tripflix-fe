@@ -15,3 +15,9 @@
 1. Đăng nhập Admin Portal bằng tài khoản superadmin và mở **Hệ thống → Email cập nhật**.
 2. Soạn mẫu, xem trước, lưu nháp, gửi thử và kiểm tra Mailpit. Với **Mẫu Markdown**, thử dán hoặc chọn tệp `.md`. Trong phần định dạng, thử chèn ảnh từ máy và từ URL.
 3. Đăng ký nhận tin bằng tài khoản mẫu đã xác thực ở **Tài khoản → Email cập nhật**, rồi xác nhận **Phát hành** trong portal.
+
+## Bản nháp, lịch sử và điều hướng Admin
+
+- Tab Bản nháp liệt kê phiên bản đã lưu và chưa phát hành. Mở bản nháp để soạn tiếp. Phát hành thành công cập nhật tab và lịch sử. Gửi thử, hủy và phát hành lỗi đều giữ bản nháp.
+- Nút Xem email mở bản xem lịch sử. Slide điều hướng desktop có mũi tên thu gọn, ghi nhớ trạng thái, chân sidebar gọn một hàng khi mở. Tab đang chọn và các bộ lọc OCR có màu theo trạng thái.
+- Playwright kiểm tra bản nháp và lịch sử, giữ bản nháp khi gửi thử hoặc gặp lỗi, màu OCR, cuộn giao diện hẹp, thao tác bằng bàn phím, chiều rộng sidebar và mở đóng trên mobile.
