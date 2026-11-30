@@ -5,6 +5,7 @@ import * as emailUpdates from '@tripflix/api-client/core-api/email-updates/email
 import type {
   EmailUpdateContentDto,
   EmailUpdateDraftDto,
+  EmailUpdatePublicationDto,
   EmailUpdateTemplate,
   EmailUpdateWorkspaceDto,
 } from '@tripflix/api-client/core-api/model/index';
@@ -12,8 +13,9 @@ import { t, vi } from '@tripflix/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react';
 import { AdminButton } from '@/ui/button';
-import { ConfirmDialog } from '@/ui/dialog';
+import { AdminDialog, ConfirmDialog } from '@/ui/dialog';
 import { SelectInput, TextField } from '@/ui/form-field';
+import { TabPanel, Tabs } from '@/ui/tabs';
 import { AdminApiError } from '../shell/api-state';
 import { EmailFormatToolbar } from './email-format-toolbar';
 
@@ -24,12 +26,16 @@ const colors = ['textColor', 'accentColor', 'buttonTextColor'] as const;
 const MAX_CUSTOM_TEMPLATE_LENGTH = 12_000;
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 
+type WorkspaceTab = 'compose' | 'drafts';
 type Action = 'save' | 'preview' | 'test' | 'publish';
 type DraftEdits = { version: string | null; content: EmailUpdateContentDto };
 
 export function EmailUpdatesWorkspace() {
   const { user } = useApiSession();
+  const [tab, setTab] = useState<WorkspaceTab>('compose');
+  const tabsId = useId();
   const [template, setTemplate] = useState<EmailUpdateTemplate>('feature');
+  const [selectedPublication, setSelectedPublication] = useState<EmailUpdatePublicationDto | null>(null);
   const [editsByTemplate, setEditsByTemplate] = useState<
     Partial<Record<EmailUpdateTemplate, DraftEdits | null>>
   >({});
@@ -50,106 +56,244 @@ export function EmailUpdatesWorkspace() {
   }
 
   const draft = workspace.data.drafts.find((candidate) => candidate.template === template);
+  const savedDrafts = workspace.data.drafts.filter(
+    (candidate) => candidate.version !== null && !candidate.isPublished,
+  );
   return (
     <div className="space-y-6">
-      <div className="max-w-sm">
-        <SelectInput
-          label={copy.template}
-          value={template}
-          onChange={(event) => setTemplate(event.target.value as EmailUpdateTemplate)}
-        >
-          {templateOptions.map((option) => (
-            <option key={option} value={option}>
-              {copy.templates[option]}
-            </option>
-          ))}
-        </SelectInput>
+      <Tabs<WorkspaceTab>
+        label={copy.title}
+        idPrefix={tabsId}
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'compose', label: copy.editor },
+          { id: 'drafts', label: copy.drafts, count: savedDrafts.length },
+        ]}
+      />
+      <div hidden={tab !== 'compose'}>
+        <TabPanel idPrefix={tabsId} active="compose">
+          <div className="space-y-6">
+            <div className="max-w-sm">
+              <SelectInput
+                label={copy.template}
+                value={template}
+                onChange={(event) => setTemplate(event.target.value as EmailUpdateTemplate)}
+              >
+                {templateOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {copy.templates[option]}
+                  </option>
+                ))}
+              </SelectInput>
+            </div>
+            {draft && (
+              <EmailUpdateEditor
+                key={template}
+                draft={draft}
+                edits={editsByTemplate[template] ?? null}
+                onEdit={(edits) => setEditsByTemplate((current) => ({ ...current, [template]: edits }))}
+                onSaved={(saved) =>
+                  client.setQueryData<EmailUpdateWorkspaceDto>(
+                    queryKey,
+                    (current) =>
+                      current && {
+                        ...current,
+                        drafts: current.drafts.map((entry) =>
+                          entry.template === saved.template ? saved : entry,
+                        ),
+                      },
+                  )
+                }
+                onPublished={(publication) => {
+                  client.setQueryData<EmailUpdateWorkspaceDto>(
+                    queryKey,
+                    (current) =>
+                      current && {
+                        ...current,
+                        drafts: current.drafts.map((entry) =>
+                          entry.version === publication.id ? { ...entry, isPublished: true } : entry,
+                        ),
+                        history: [
+                          publication,
+                          ...current.history.filter((entry) => entry.id !== publication.id),
+                        ].slice(0, 25),
+                      },
+                  );
+                  void client.invalidateQueries({ queryKey, exact: true });
+                }}
+                onReload={() => {
+                  void workspace.refetch();
+                }}
+              />
+            )}
+            <section className={panelClass} aria-labelledby="email-update-history">
+              <h2 className="font-semibold" id="email-update-history">
+                {copy.history}
+              </h2>
+              {workspace.data.history.length === 0 ? (
+                <p className="mt-3 text-sm text-text-muted">{copy.historyEmpty}</p>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full min-w-[480px] text-left text-sm">
+                    <thead className="text-text-muted">
+                      <tr>
+                        <th scope="col" className="py-2 pr-4 font-medium">
+                          {copy.subject}
+                        </th>
+                        <th scope="col" className="py-2 pr-4 font-medium">
+                          {copy.template}
+                        </th>
+                        <th scope="col" className="py-2 pr-4 font-medium">
+                          {copy.publishedAt}
+                        </th>
+                        <th scope="col" className="py-2 pr-4 font-medium">
+                          {copy.recipientCount}
+                        </th>
+                        <th scope="col" className="w-px">
+                          <span className="sr-only">{copy.historyPreview}</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {workspace.data.history.map((publication) => (
+                        <tr key={publication.id} className="border-t border-border">
+                          <td className="py-2.5 pr-4">{publication.subject}</td>
+                          <td className="py-2.5 pr-4">
+                            {publication.template === 'custom'
+                              ? copy.customHistory
+                              : copy.templates[publication.template]}
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <time dateTime={publication.publishedAt}>
+                              {dateFormat.format(new Date(publication.publishedAt))}
+                            </time>
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            {publication.recipientCount.toLocaleString('vi-VN')}
+                          </td>
+                          <td className="py-2.5 text-right">
+                            <AdminButton
+                              size="sm"
+                              aria-label={t('emailUpdates.historyPreviewFor', {
+                                subject: publication.subject,
+                              })}
+                              onClick={() => setSelectedPublication(publication)}
+                            >
+                              {copy.historyPreview}
+                            </AdminButton>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+        </TabPanel>
       </div>
-      {draft && (
-        <EmailUpdateEditor
-          key={template}
-          draft={draft}
-          edits={editsByTemplate[template] ?? null}
-          onEdit={(edits) => setEditsByTemplate((current) => ({ ...current, [template]: edits }))}
-          onSaved={(saved) =>
-            client.setQueryData<EmailUpdateWorkspaceDto>(
-              queryKey,
-              (current) =>
-                current && {
-                  ...current,
-                  drafts: current.drafts.map((entry) => (entry.template === saved.template ? saved : entry)),
-                },
-            )
-          }
-          onPublished={(publication) =>
-            client.setQueryData<EmailUpdateWorkspaceDto>(
-              queryKey,
-              (current) =>
-                current && {
-                  ...current,
-                  drafts: current.drafts.map((entry) =>
-                    entry.version === publication.id ? { ...entry, isPublished: true } : entry,
-                  ),
-                  history: [
-                    publication,
-                    ...current.history.filter((entry) => entry.id !== publication.id),
-                  ].slice(0, 25),
-                },
-            )
-          }
-          onReload={() => {
-            void workspace.refetch();
-          }}
+      <div hidden={tab !== 'drafts'}>
+        <TabPanel idPrefix={tabsId} active="drafts">
+          <section className={panelClass}>
+            {savedDrafts.length === 0 ? (
+              <p className="text-sm text-text-muted">{copy.draftsEmpty}</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {savedDrafts.map(({ template: draftTemplate, content }) => {
+                  const subject = content.subject || copy.untitledDraft;
+                  return (
+                    <li
+                      key={draftTemplate}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-medium">{subject}</p>
+                        <p className="mt-1 text-xs text-text-muted">{copy.templates[draftTemplate]}</p>
+                      </div>
+                      <AdminButton
+                        aria-label={t('emailUpdates.openDraftFor', {
+                          subject,
+                          template: copy.templates[draftTemplate],
+                        })}
+                        onClick={() => {
+                          setTemplate(draftTemplate);
+                          setTab('compose');
+                          requestAnimationFrame(() =>
+                            document.getElementById(`${tabsId}-tab-compose`)?.focus(),
+                          );
+                        }}
+                      >
+                        {copy.openDraft}
+                      </AdminButton>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </TabPanel>
+      </div>
+      {selectedPublication && (
+        <PublishedEmailPreview
+          key={selectedPublication.id}
+          publication={selectedPublication}
+          onClose={() => setSelectedPublication(null)}
         />
       )}
-      <section className={panelClass} aria-labelledby="email-update-history">
-        <h2 className="font-semibold" id="email-update-history">
-          {copy.history}
-        </h2>
-        {workspace.data.history.length === 0 ? (
-          <p className="mt-3 text-sm text-text-muted">{copy.historyEmpty}</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left text-sm">
-              <thead className="text-text-muted">
-                <tr>
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    {copy.subject}
-                  </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    {copy.template}
-                  </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
-                    {copy.publishedAt}
-                  </th>
-                  <th scope="col" className="py-2 font-medium">
-                    {copy.recipientCount}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {workspace.data.history.map((publication) => (
-                  <tr key={publication.id} className="border-t border-border">
-                    <td className="py-2.5 pr-4">{publication.subject}</td>
-                    <td className="py-2.5 pr-4">
-                      {publication.template === 'custom'
-                        ? copy.customHistory
-                        : copy.templates[publication.template]}
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      <time dateTime={publication.publishedAt}>
-                        {dateFormat.format(new Date(publication.publishedAt))}
-                      </time>
-                    </td>
-                    <td className="py-2.5">{publication.recipientCount.toLocaleString('vi-VN')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </div>
+  );
+}
+
+function PublishedEmailPreview({
+  publication,
+  onClose,
+}: {
+  publication: EmailUpdatePublicationDto;
+  onClose: () => void;
+}) {
+  const { user } = useApiSession();
+  const preview = useQuery({
+    queryKey: ['admin', 'email-updates', user?.id, 'history-preview', publication.id],
+    queryFn: async ({ signal }) =>
+      (await emailUpdates.adminEmailUpdateControllerGetPublicationPreview(publication.id, { signal })).data,
+  });
+
+  return (
+    <AdminDialog
+      title={copy.historyPreviewTitle}
+      description={publication.subject}
+      size="lg"
+      onClose={onClose}
+      footer={<AdminButton onClick={onClose}>{copy.historyPreviewClose}</AdminButton>}
+    >
+      <div className="grid gap-3">
+        <p className="text-xs text-text-muted">
+          <time dateTime={publication.publishedAt}>
+            {dateFormat.format(new Date(publication.publishedAt))}
+          </time>
+          {' · '}
+          {t('emailUpdates.historyPreviewRecipients', {
+            count: publication.recipientCount.toLocaleString('vi-VN'),
+          })}
+        </p>
+        {preview.isPending && <output>{copy.historyPreviewLoading}</output>}
+        {preview.isError && <AdminApiError error={preview.error} retry={() => void preview.refetch()} />}
+        {preview.data && (
+          <>
+            {preview.data.isReconstructed && (
+              <p className="text-xs text-text-muted">{copy.historyPreviewReconstructed}</p>
+            )}
+            <iframe
+              className="h-[min(55dvh,520px)] w-full rounded-adm border border-border"
+              title={copy.historyPreviewTitle}
+              srcDoc={preview.data.html}
+              sandbox=""
+            />
+          </>
+        )}
+      </div>
+    </AdminDialog>
   );
 }
 

@@ -169,6 +169,7 @@ export * from './emailUpdateDraftDto';
 export * from './emailUpdateInputDto';
 export * from './emailUpdatePreviewDto';
 export * from './emailUpdatePublicationDto';
+export * from './emailUpdatePublicationPreviewDto';
 export * from './emailUpdateSubscriptionDto';
 export * from './emailUpdateTemplate';
 export * from './emailUpdateWorkspaceDto';

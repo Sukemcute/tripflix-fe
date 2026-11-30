@@ -30,6 +30,7 @@ import type {
   EmailUpdateInputDto,
   EmailUpdatePreviewDto,
   EmailUpdatePublicationDto,
+  EmailUpdatePublicationPreviewDto,
   EmailUpdateSubscriptionDto,
   EmailUpdateWorkspaceDto,
   PublishEmailUpdateDto,
@@ -158,6 +159,112 @@ export function useAdminEmailUpdateControllerGetWorkspace<TData = Awaited<Return
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAdminEmailUpdateControllerGetWorkspaceQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type adminEmailUpdateControllerGetPublicationPreviewResponse200 = {
+  data: EmailUpdatePublicationPreviewDto
+  status: 200
+}
+
+export type adminEmailUpdateControllerGetPublicationPreviewResponseSuccess = (adminEmailUpdateControllerGetPublicationPreviewResponse200) & {
+  headers: Headers;
+};
+;
+
+export type adminEmailUpdateControllerGetPublicationPreviewResponse = (adminEmailUpdateControllerGetPublicationPreviewResponseSuccess)
+
+export const getAdminEmailUpdateControllerGetPublicationPreviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/email-updates/history/${id}/preview`
+}
+
+export const adminEmailUpdateControllerGetPublicationPreview = async (id: string, options?: Parameters<typeof http>[1]): Promise<adminEmailUpdateControllerGetPublicationPreviewResponse> => {
+
+  return http<adminEmailUpdateControllerGetPublicationPreviewResponse>(getAdminEmailUpdateControllerGetPublicationPreviewUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminEmailUpdateControllerGetPublicationPreviewQueryKey = (id: string,) => {
+    return [
+    `/api/admin/email-updates/history/${id}/preview`
+    ] as const;
+    }
+
+
+export const getAdminEmailUpdateControllerGetPublicationPreviewQueryOptions = <TData = Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminEmailUpdateControllerGetPublicationPreviewQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>> = ({ signal }) => adminEmailUpdateControllerGetPublicationPreview(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AdminEmailUpdateControllerGetPublicationPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>>
+export type AdminEmailUpdateControllerGetPublicationPreviewQueryError = unknown
+
+
+export function useAdminEmailUpdateControllerGetPublicationPreview<TData = Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>,
+          TError,
+          Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminEmailUpdateControllerGetPublicationPreview<TData = Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>,
+          TError,
+          Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminEmailUpdateControllerGetPublicationPreview<TData = Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAdminEmailUpdateControllerGetPublicationPreview<TData = Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminEmailUpdateControllerGetPublicationPreview>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAdminEmailUpdateControllerGetPublicationPreviewQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
