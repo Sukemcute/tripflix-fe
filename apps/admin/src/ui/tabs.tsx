@@ -14,7 +14,7 @@ const tabId = (prefix: string, id: string) => `${prefix}-tab-${id}`;
 const panelId = (prefix: string, id: string) => `${prefix}-panel-${id}`;
 
 /**
- * Tab gạch chân theo mẫu ARIA tablist: mũi tên trái/phải đổi tab, Home/End nhảy đầu/cuối,
+ * Tab theo mẫu ARIA tablist: mũi tên trái/phải đổi tab, Home/End nhảy đầu/cuối,
  * chỉ tab đang chọn nằm trong thứ tự Tab của bàn phím.
  */
 export function Tabs<Id extends string>({
@@ -48,7 +48,11 @@ export function Tabs<Id extends string>({
     document.getElementById(tabId(idPrefix, next.id))?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="flex gap-5 overflow-x-auto border-b border-border">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-adm-lg border border-border bg-surface-muted p-1"
+    >
       {tabs.map((tab, index) => {
         const isSelected = tab.id === active;
         return (
@@ -63,14 +67,19 @@ export function Tabs<Id extends string>({
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              '-mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 text-[13px] whitespace-nowrap',
-              'transition-colors duration-150 ease-adm motion-reduce:transition-none',
-              isSelected ? 'border-teal-ink text-ink' : 'border-transparent text-text-muted hover:text-ink',
+              'flex h-9 shrink-0 items-center gap-2 rounded-adm px-3 text-[13px] font-medium whitespace-nowrap',
+              'transition-colors duration-150 ease-adm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-coral motion-reduce:transition-none',
+              isSelected ? 'bg-teal-ink text-white' : 'text-ink hover:bg-background',
             )}
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className="rounded-adm-sm bg-surface-muted px-1.5 text-xs text-ink tabular-nums">
+              <span
+                className={cn(
+                  'rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums',
+                  isSelected ? 'bg-white/20 text-white' : 'bg-background text-ink',
+                )}
+              >
                 {tab.count}
               </span>
             )}

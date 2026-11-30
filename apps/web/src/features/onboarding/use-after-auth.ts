@@ -18,6 +18,10 @@ export function useAfterAuth(returnTo: string | undefined) {
   const client = useQueryClient();
   return useCallback(async () => {
     const destination = readSafeReturnTo(returnTo ?? '/account');
+    if (destination === '/account?tab=email-updates') {
+      router.replace(destination);
+      return;
+    }
     const profile = session.getSnapshot().user;
     const local = readSurveyRecord();
     const action = decidePostAuth(profile, local);

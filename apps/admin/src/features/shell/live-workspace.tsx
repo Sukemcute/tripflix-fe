@@ -9,7 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AdminButton } from '@/ui/button';
-import { CloseIcon, LogoutIcon, MenuIcon, RefreshIcon } from '@/ui/icons';
+import { ChevronDownIcon, CloseIcon, LogoutIcon, MenuIcon, RefreshIcon } from '@/ui/icons';
 import { SidebarNav } from '@/ui/sidebar-nav';
 import { AdminApiError } from './api-state';
 import { getVisibleNavGroups } from './nav';
@@ -20,16 +20,35 @@ import { useAdminRealtime } from './use-admin-realtime';
 const copy = vi.adminOperations;
 
 const realtimeLabels = {
-  live: { short: copy.liveShort, full: copy.live, dot: 'bg-teal' },
-  offline: { short: copy.offlineShort, full: copy.offline, dot: 'bg-danger' },
-  connecting: { short: copy.reconnectingShort, full: copy.reconnecting, dot: 'bg-sun' },
+  live: { full: copy.live, dot: 'bg-teal' },
+  offline: { full: copy.offline, dot: 'bg-danger' },
+  connecting: { full: copy.reconnecting, dot: 'bg-sun' },
 } as const;
 
-function Logo() {
+const SIDEBAR_STORAGE_KEY = 'tripflix-admin-sidebar-compact';
+
+function readCompactSidebar(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+const sidebarActionClass = 'text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-sun';
+
+function Logo({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <Link href="/" className="flex h-14 shrink-0 items-center gap-2.5 px-5" aria-label={vi.admin.title}>
-      <Image src="/brand/tripflix-logo.svg" alt="" width={81} height={24} priority className="h-6 w-auto" />
-      <span className="rounded-adm-sm border border-border px-1.5 text-xs text-text-muted">Admin</span>
+    <Link
+      href="/"
+      onClick={onNavigate}
+      className="inline-flex min-w-0 items-center gap-2 rounded-adm bg-background px-2.5 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+      aria-label={vi.admin.title}
+    >
+      <Image src="/brand/tripflix-logo.svg" alt="" width={88} height={26} priority className="h-6 w-auto" />
+      <span className="rounded-adm-sm bg-coral-tint px-1.5 py-0.5 text-[11px] font-semibold text-coral-ink">
+        Admin
+      </span>
     </Link>
   );
 }
@@ -46,6 +65,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const fetching = useIsFetching();
   // Menu mobile mở theo trang đang xem: chuyển trang thì tự đóng, không cần effect.
   const [menuPath, setMenuPath] = useState<string | null>(null);
+  const [isCompact, setIsCompact] = useState(readCompactSidebar);
+  function toggleSidebar() {
+    const next = !isCompact;
+    setIsCompact(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+    } catch {
+      // Sidebar vẫn thu gọn được nếu trình duyệt chặn lưu trữ.
+    }
+  }
   const menuOpen = menuPath === pathname;
   const setMenuOpen = (open: boolean) => setMenuPath(open ? pathname : null);
   const isStaff = user?.role === 'moderator' || user?.role === 'superadmin';
@@ -124,6 +153,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     .join('')
     .toUpperCase();
   const realtime = realtimeLabels[status];
+  const roleLabel = user.role === 'superadmin' ? copy.superadmin : copy.moderator;
+  const sidebarToggleLabel = isCompact ? copy.expandSidebar : copy.collapseSidebar;
 
   return (
     <div className="min-h-dvh bg-background text-ink">
@@ -143,44 +174,72 @@ export function AdminShell({ children }: { children: ReactNode }) {
       )}
       <aside
         id="admin-navigation"
-        className={`fixed inset-y-0 left-0 z-40 w-60 flex-col border-r border-border bg-surface lg:flex ${menuOpen ? 'flex' : 'hidden'}`}
+        className={`fixed inset-y-0 left-0 z-40 w-60 max-w-[calc(100vw-2.5rem)] flex-col border-r border-white/15 bg-navy text-white lg:flex ${menuOpen ? 'flex' : 'hidden'} ${isCompact ? 'lg:w-16' : ''}`}
       >
-        <Logo />
+        <div
+          className={`flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-white/15 px-4 py-2 ${isCompact ? 'lg:justify-center lg:px-2' : ''}`}
+        >
+          <div className={isCompact ? 'lg:hidden' : undefined}>
+            <Logo onNavigate={() => setMenuOpen(false)} />
+          </div>
+          <AdminButton
+            className={`hidden lg:inline-flex ${sidebarActionClass}`}
+            variant="ghost"
+            size="icon"
+            title={sidebarToggleLabel}
+            aria-label={sidebarToggleLabel}
+            aria-expanded={!isCompact}
+            aria-controls="admin-navigation"
+            onClick={toggleSidebar}
+          >
+            <ChevronDownIcon className={isCompact ? '-rotate-90' : 'rotate-90'} />
+          </AdminButton>
+          <AdminButton
+            className={`lg:hidden ${sidebarActionClass}`}
+            variant="ghost"
+            size="icon"
+            aria-label={copy.closeMenu}
+            onClick={() => setMenuOpen(false)}
+          >
+            <CloseIcon />
+          </AdminButton>
+        </div>
         <SidebarNav
           label={copy.navigation}
           groups={groups}
           pathname={pathname}
           counts={{ '/moderation': stats.data?.pendingTotal }}
+          isCompact={isCompact}
+          onNavigate={() => setMenuOpen(false)}
         />
-        <div className="space-y-3 border-t border-border p-3">
-          <div className="flex items-center gap-2.5 px-1">
+        <div
+          className={`flex shrink-0 items-center gap-2 border-t border-white/15 bg-white/5 px-3 py-2 ${isCompact ? 'lg:flex-col lg:px-1' : ''}`}
+        >
+          <div className="relative shrink-0" title={`${name} · ${roleLabel}`}>
             <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-adm bg-surface-muted text-xs text-ink"
+              className="flex h-7 w-7 items-center justify-center rounded-adm bg-sea-mist text-[11px] font-semibold text-teal-ink"
               aria-hidden="true"
             >
               {initials}
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-[13px]">{name}</p>
-              <p className="text-xs text-text-muted">
-                {user.role === 'superadmin' ? copy.superadmin : copy.moderator}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
             {(hasModeration || modules.includes('/audit')) && (
               <output
-                className="flex min-w-0 flex-1 items-center gap-2 px-1 text-xs text-text-muted"
-                aria-live="polite"
                 title={realtime.full}
+                className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy ${realtime.dot}`}
               >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${realtime.dot}`} aria-hidden="true" />
-                <span className="truncate">{realtime.short}</span>
+                <span className="sr-only">{realtime.full}</span>
               </output>
             )}
+          </div>
+          <div className={`min-w-0 flex-1 ${isCompact ? 'lg:sr-only' : ''}`} title={`${name} · ${roleLabel}`}>
+            <p className="truncate text-xs font-medium">{name}</p>
+            <p className="sr-only">{roleLabel}</p>
+          </div>
+          <div className={`flex shrink-0 items-center gap-0.5 ${isCompact ? 'lg:gap-0' : ''}`}>
             <AdminButton
               variant="ghost"
               size="icon"
+              className={`h-7 w-7 ${sidebarActionClass}`}
               title={copy.refresh}
               aria-label={copy.refresh}
               onClick={() => void client.invalidateQueries({ refetchType: 'active' })}
@@ -190,6 +249,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <AdminButton
               variant="ghost"
               size="icon"
+              className={`h-7 w-7 ${sidebarActionClass}`}
               title={vi.api.logout}
               aria-label={vi.api.logout}
               disabled={logout.isPending}
@@ -200,7 +260,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </aside>
-      <div className="min-w-0 lg:pl-60">
+      <div className={`min-w-0 ${isCompact ? 'lg:pl-16' : 'lg:pl-60'}`}>
         <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border bg-background px-3 lg:hidden">
           <AdminButton
             variant="ghost"

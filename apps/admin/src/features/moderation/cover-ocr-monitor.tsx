@@ -11,24 +11,32 @@ import { DetailDrawer } from '../../ui/detail-drawer';
 import { DetailSection, KeyValueList } from '../../ui/detail-parts';
 import { buildDrawerNavigation } from '../../ui/use-detail-param';
 import { LoadMore } from '../../ui/pagination';
-import { Segmented } from '../../ui/segmented';
+import { Segmented, type SegmentedOption } from '../../ui/segmented';
 import { EmptyState } from '../../ui/states';
 import { StatusBadge, type StatusTone } from '../../ui/status-badge';
 import { AdminApiError } from '../shell/api-state';
 import { ModerationParts } from './moderation-parts';
 
-const filters: { value: CoverOcrFilter; label: string }[] = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'flagged', label: 'Cần xem xét' },
-  { value: 'failed', label: 'Quét thất bại' },
-  { value: 'in_progress', label: 'Đang xử lý' },
-  { value: 'passed', label: 'Đã quét' },
+const filters: readonly SegmentedOption<CoverOcrFilter>[] = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'flagged', label: 'Cần xem xét', tone: 'warning' },
+  { id: 'failed', label: 'Quét thất bại', tone: 'danger' },
+  { id: 'in_progress', label: 'Đang xử lý', tone: 'info' },
+  { id: 'passed', label: 'Đã quét', tone: 'success' },
 ];
 const statusText = vi.moderation.parts.statuses;
 const errorText = vi.moderation.parts.errors;
 
 const statusTone = (status: string): StatusTone =>
-  status === 'passed' ? 'success' : status === 'flagged' ? 'warning' : status === 'failed' ? 'danger' : 'neutral';
+  status === 'passed'
+    ? 'success'
+    : status === 'flagged'
+      ? 'warning'
+      : status === 'failed'
+        ? 'danger'
+        : status === 'in_progress'
+          ? 'info'
+          : 'neutral';
 const statusLabel = (status: string) => statusText[status as keyof typeof statusText] ?? status;
 const formatAt = (value: string) => new Date(value).toLocaleString('vi-VN');
 
@@ -94,9 +102,9 @@ export function CoverOcrMonitor() {
 
   return (
     <section className="space-y-3" aria-label="Theo dõi OCR ảnh bìa video">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-adm-lg border border-border border-l-4 border-l-coral bg-warm-mist px-4 py-3">
         <div>
-          <h2 className="text-sm font-semibold">Chữ trên ảnh bìa</h2>
+          <h2 className="text-sm font-semibold text-ink">Chữ trên ảnh bìa</h2>
           <p className="text-[13px] text-text-muted">
             Theo dõi chữ đọc từ ảnh bìa video. Kết quả bị gắn cờ cần người kiểm duyệt xem lại ảnh gốc.
           </p>
@@ -106,10 +114,9 @@ export function CoverOcrMonitor() {
       <Segmented
         label="Lọc trạng thái OCR"
         value={filter}
-        options={filters.map(({ value, label }) => ({
-          id: value,
-          label,
-          count: counts?.[value === 'in_progress' ? 'inProgress' : value],
+        options={filters.map((option) => ({
+          ...option,
+          count: counts?.[option.id === 'in_progress' ? 'inProgress' : option.id],
         }))}
         onChange={(value) => {
           setFilter(value);
@@ -128,9 +135,7 @@ export function CoverOcrMonitor() {
         onRowOpen={(item) => setOpenId(item.id)}
         selectedId={openId}
         isLoading={query.isPending}
-        empty={
-          !query.error && <EmptyState title="Chưa có lượt OCR ảnh bìa ở trạng thái này" />
-        }
+        empty={!query.error && <EmptyState title="Chưa có lượt OCR ảnh bìa ở trạng thái này" />}
       />
       {items.length > 0 && (
         <LoadMore
