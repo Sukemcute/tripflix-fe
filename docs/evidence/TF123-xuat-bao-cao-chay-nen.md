@@ -1,7 +1,7 @@
 # TF123 — Trang Xuất báo cáo chạy nền (FE admin)
 
 - Jira: [SCRUM-195](https://tripflix.atlassian.net/browse/SCRUM-195) · Nhánh: `trang/TF123-xuat-bao-cao-chay-nen` · Người làm: Trang (dùng AI: có) · Ngày: 2026-11-30
-- Phụ thuộc PR BE cùng tên (API `/api/analytics/exports`). Merge BE trước.
+- Phụ thuộc PR BE [tripflix-be#364](https://github.com/Sukemcute/tripflix-be/pull/364) (API `/api/analytics/exports`). Merge BE trước.
 
 ## Đã làm
 
