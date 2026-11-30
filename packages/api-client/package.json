@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./http": "./src/http.ts",
     "./flight-search": "./src/flight-search.ts",
     "./seo": "./src/seo.ts",
     "./profile-query-keys": "./src/profile-query-keys.ts",
