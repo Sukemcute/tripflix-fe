@@ -18,10 +18,11 @@ const routesFor = (role: string) =>
     .map((item) => item.href);
 
 describe('menu admin', () => {
-  it('superadmin thấy đủ 14 route, không trùng', () => {
+  it('superadmin thấy đủ 15 route, không trùng', () => {
     const routes = routesFor('superadmin');
-    expect(routes).toHaveLength(14);
-    expect(new Set(routes).size).toBe(14);
+    expect(routes).toHaveLength(15);
+    expect(new Set(routes).size).toBe(15);
+    expect(routes).toContain('/booking-funnel');
   });
 
   it('moderator chỉ thấy đúng các trang đã có từ trước', () => {

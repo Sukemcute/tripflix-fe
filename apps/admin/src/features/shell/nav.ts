@@ -71,6 +71,13 @@ export const adminNavGroups: readonly AdminNavGroup[] = [
         minRole: 'superadmin',
         description: operations.calendarHint,
       },
+      {
+        href: '/booking-funnel',
+        label: 'admin.bookingFunnel',
+        icon: 'bookingFunnel',
+        minRole: 'superadmin',
+        description: vi.bookingFunnel.description,
+      },
     ],
   },
   {

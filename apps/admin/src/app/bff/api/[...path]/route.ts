@@ -177,6 +177,8 @@ function allowed(path: string, method: string) {
   // Hành vi người dùng (SCRUM-177): API tự chặn người không phải superadmin.
   if (method === 'GET' && /^\/api\/analytics\/user-activity(?:\/(?:overview|[0-9a-f-]{36}))?$/i.test(path)) return true;
   if (method === 'GET' && /^\/api\/analytics\/observability(?:\/traces(?:\/[a-f0-9]{32})?)?$/i.test(path)) return true;
+  // Phễu đặt chỗ và sức khoẻ dây chuyền sự kiện (TF122): chỉ đọc, API tự chặn người không phải superadmin.
+  if (method === 'GET' && (path === '/api/analytics/booking-funnel' || path === '/api/analytics/observability/pipeline')) return true;
   return !path.startsWith('/api/admin/auth/') &&
     (path.startsWith('/api/admin/') || path.startsWith('/api/v1/admin/'));
 }
