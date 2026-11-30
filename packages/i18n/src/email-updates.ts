@@ -2,6 +2,20 @@ export const emailUpdates = {
   title: 'Email cập nhật',
   description: 'Soạn, xem thử và phát hành email cập nhật của Tripflix.',
   editor: 'Soạn email',
+  accountLock: {
+    tab: 'Email khóa tài khoản',
+    description: 'Tripflix gửi mẫu này khi hệ thống tự động khóa tài khoản, kèm lời chào và lý do khóa.',
+    reason: 'Lý do khóa',
+    reasons: {
+      comment_flood: 'Spam bình luận',
+      repeated_profanity: 'Dùng từ tục lặp lại',
+    },
+    bodyHint: 'Dùng Markdown để định dạng nội dung. Tối đa 3.000 ký tự.',
+    bodyTooLong: 'Nội dung vượt quá 3.000 ký tự.',
+    save: 'Lưu mẫu',
+    saved: 'Đã lưu. Các email khóa tiếp theo sẽ dùng mẫu này.',
+    loading: 'Đang tải mẫu email khóa tài khoản…',
+  },
   template: 'Mẫu email',
   templates: {
     feature: 'Tính năng mới',

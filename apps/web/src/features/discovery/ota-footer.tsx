@@ -32,6 +32,12 @@ export function OtaFooter() {
           <Link prefetch={false} className={styles.footerLegal} href="/dieu-khoan-su-dung">
             {vi.terms.footerLink}
           </Link>
+          <Link prefetch={false} className={styles.footerLegal} href="/quy-tac-cong-dong">
+            {vi.communityPolicies.guidelines.title}
+          </Link>
+          <Link prefetch={false} className={styles.footerLegal} href="/chinh-sach-kiem-duyet">
+            {vi.communityPolicies.enforcement.title}
+          </Link>
         </div>
         <nav aria-label={vi.ota.footerExplore}>
           <strong>{vi.ota.footerExplore}</strong>

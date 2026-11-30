@@ -306,6 +306,7 @@ export const moderation = {
     appealClosed: 'Quyết định này không còn đủ điều kiện gửi khiếu nại trực tuyến.',
     appeal: 'Gửi khiếu nại',
     appealReason: 'Lý do khiếu nại',
+    decisionReference: 'Mã quyết định',
     appealPlaceholder: 'Cho chúng tôi biết vì sao bạn nghĩ quyết định này chưa đúng.',
     send: 'Gửi',
     cancel: 'Hủy',
