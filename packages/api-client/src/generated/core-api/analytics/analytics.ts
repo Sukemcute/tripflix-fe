@@ -4,15 +4,18 @@
  * Tripflix core-api
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query';
@@ -29,11 +32,16 @@ import type {
   AiUserUsageResponseDto,
   BookingFunnelControllerOverviewParams,
   BookingFunnelResponseDto,
+  ExportDownloadDto,
   ObservabilityControllerGetOverviewParams,
   ObservabilityControllerGetPipelineParams,
   ObservabilityControllerListTracesParams,
   ObservabilityDto,
   PipelineHealthDto,
+  ReportExportDto,
+  ReportExportListDto,
+  RequestExportBodyDto,
+  RequestExportResponseDto,
   TraceDetailDto,
   TraceListDto,
   UserActivityControllerDetailParams,
@@ -2121,6 +2129,571 @@ export function useBookingFunnelControllerOverview<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getBookingFunnelControllerOverviewQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type reportExportsControllerRequestResponse202 = {
+  data: RequestExportResponseDto;
+  status: 202;
+};
+
+export type reportExportsControllerRequestResponse400 = {
+  data: void;
+  status: 400;
+};
+
+export type reportExportsControllerRequestResponse429 = {
+  data: void;
+  status: 429;
+};
+
+export type reportExportsControllerRequestResponse503 = {
+  data: void;
+  status: 503;
+};
+
+export type reportExportsControllerRequestResponseSuccess = reportExportsControllerRequestResponse202 & {
+  headers: Headers;
+};
+export type reportExportsControllerRequestResponseError = (
+  | reportExportsControllerRequestResponse400
+  | reportExportsControllerRequestResponse429
+  | reportExportsControllerRequestResponse503
+) & {
+  headers: Headers;
+};
+
+export type reportExportsControllerRequestResponse =
+  reportExportsControllerRequestResponseSuccess | reportExportsControllerRequestResponseError;
+
+export const getReportExportsControllerRequestUrl = () => {
+  return `/api/analytics/exports`;
+};
+
+/**
+ * Cùng loại và cùng khoảng ngày với yêu cầu đang chạy (hoặc file vừa xong) thì dùng chung, không tạo job mới. Hàng đợi đầy trả 503, có quá nhiều file chưa xong trả 429; cả hai kèm header Retry-After.
+ * @summary Xin xuất một file báo cáo; trả ngay, file tạo ở nền
+ */
+export const reportExportsControllerRequest = async (
+  requestExportBodyDto: RequestExportBodyDto,
+  options?: Parameters<typeof http>[1],
+): Promise<reportExportsControllerRequestResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return http<reportExportsControllerRequestResponse>(getReportExportsControllerRequestUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(requestExportBodyDto),
+  });
+};
+
+export const getReportExportsControllerRequestMutationKey = () => ['reportExportsControllerRequest'] as const;
+
+export const getReportExportsControllerRequestMutationOptions = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportExportsControllerRequest>>,
+    TError,
+    ReportExportsControllerRequestMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportExportsControllerRequest>>,
+  TError,
+  ReportExportsControllerRequestMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReportExportsControllerRequestMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportExportsControllerRequest>>,
+    ReportExportsControllerRequestMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return reportExportsControllerRequest(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportExportsControllerRequestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportExportsControllerRequest>>
+>;
+export type ReportExportsControllerRequestMutationBody = RequestExportBodyDto;
+export type ReportExportsControllerRequestMutationError = void;
+export type ReportExportsControllerRequestMutationVariables = { data: RequestExportBodyDto };
+
+/**
+ * @summary Xin xuất một file báo cáo; trả ngay, file tạo ở nền
+ */
+export const useReportExportsControllerRequest = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportExportsControllerRequest>>,
+      TError,
+      ReportExportsControllerRequestMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportExportsControllerRequest>>,
+  TError,
+  ReportExportsControllerRequestMutationVariables,
+  TContext
+> => {
+  return useMutation(getReportExportsControllerRequestMutationOptions(options), queryClient);
+};
+export type reportExportsControllerListResponse200 = {
+  data: ReportExportListDto;
+  status: 200;
+};
+
+export type reportExportsControllerListResponseSuccess = reportExportsControllerListResponse200 & {
+  headers: Headers;
+};
+export type reportExportsControllerListResponse = reportExportsControllerListResponseSuccess;
+
+export const getReportExportsControllerListUrl = () => {
+  return `/api/analytics/exports`;
+};
+
+/**
+ * @summary File xuất của tôi, mới nhất trước
+ */
+export const reportExportsControllerList = async (
+  options?: Parameters<typeof http>[1],
+): Promise<reportExportsControllerListResponse> => {
+  return http<reportExportsControllerListResponse>(getReportExportsControllerListUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getReportExportsControllerListQueryKey = () => {
+  return [`/api/analytics/exports`] as const;
+};
+
+export const getReportExportsControllerListQueryOptions = <
+  TData = Awaited<ReturnType<typeof reportExportsControllerList>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerList>>, TError, TData>>;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getReportExportsControllerListQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof reportExportsControllerList>>> = ({ signal }) =>
+    reportExportsControllerList({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof reportExportsControllerList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ReportExportsControllerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reportExportsControllerList>>
+>;
+export type ReportExportsControllerListQueryError = unknown;
+
+export function useReportExportsControllerList<
+  TData = Awaited<ReturnType<typeof reportExportsControllerList>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportExportsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof reportExportsControllerList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReportExportsControllerList<
+  TData = Awaited<ReturnType<typeof reportExportsControllerList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportExportsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof reportExportsControllerList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReportExportsControllerList<
+  TData = Awaited<ReturnType<typeof reportExportsControllerList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerList>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary File xuất của tôi, mới nhất trước
+ */
+
+export function useReportExportsControllerList<
+  TData = Awaited<ReturnType<typeof reportExportsControllerList>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerList>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReportExportsControllerListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type reportExportsControllerGetResponse200 = {
+  data: ReportExportDto;
+  status: 200;
+};
+
+export type reportExportsControllerGetResponse404 = {
+  data: void;
+  status: 404;
+};
+
+export type reportExportsControllerGetResponseSuccess = reportExportsControllerGetResponse200 & {
+  headers: Headers;
+};
+export type reportExportsControllerGetResponseError = reportExportsControllerGetResponse404 & {
+  headers: Headers;
+};
+
+export type reportExportsControllerGetResponse =
+  reportExportsControllerGetResponseSuccess | reportExportsControllerGetResponseError;
+
+export const getReportExportsControllerGetUrl = (id: string) => {
+  return `/api/analytics/exports/${id}`;
+};
+
+/**
+ * @summary Trạng thái và tiến độ một file xuất
+ */
+export const reportExportsControllerGet = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<reportExportsControllerGetResponse> => {
+  return http<reportExportsControllerGetResponse>(getReportExportsControllerGetUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getReportExportsControllerGetQueryKey = (id: string) => {
+  return [`/api/analytics/exports/${id}`] as const;
+};
+
+export const getReportExportsControllerGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof reportExportsControllerGet>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerGet>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getReportExportsControllerGetQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof reportExportsControllerGet>>> = ({ signal }) =>
+    reportExportsControllerGet(id, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof reportExportsControllerGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ReportExportsControllerGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reportExportsControllerGet>>
+>;
+export type ReportExportsControllerGetQueryError = void;
+
+export function useReportExportsControllerGet<
+  TData = Awaited<ReturnType<typeof reportExportsControllerGet>>,
+  TError = void,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerGet>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportExportsControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof reportExportsControllerGet>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReportExportsControllerGet<
+  TData = Awaited<ReturnType<typeof reportExportsControllerGet>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerGet>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportExportsControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof reportExportsControllerGet>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReportExportsControllerGet<
+  TData = Awaited<ReturnType<typeof reportExportsControllerGet>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerGet>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Trạng thái và tiến độ một file xuất
+ */
+
+export function useReportExportsControllerGet<
+  TData = Awaited<ReturnType<typeof reportExportsControllerGet>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerGet>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReportExportsControllerGetQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type reportExportsControllerDownloadResponse200 = {
+  data: ExportDownloadDto;
+  status: 200;
+};
+
+export type reportExportsControllerDownloadResponse404 = {
+  data: void;
+  status: 404;
+};
+
+export type reportExportsControllerDownloadResponse409 = {
+  data: void;
+  status: 409;
+};
+
+export type reportExportsControllerDownloadResponseSuccess = reportExportsControllerDownloadResponse200 & {
+  headers: Headers;
+};
+export type reportExportsControllerDownloadResponseError = (
+  reportExportsControllerDownloadResponse404 | reportExportsControllerDownloadResponse409
+) & {
+  headers: Headers;
+};
+
+export type reportExportsControllerDownloadResponse =
+  reportExportsControllerDownloadResponseSuccess | reportExportsControllerDownloadResponseError;
+
+export const getReportExportsControllerDownloadUrl = (id: string) => {
+  return `/api/analytics/exports/${id}/download`;
+};
+
+/**
+ * @summary Link tải file (S3 ký sẵn, 15 phút)
+ */
+export const reportExportsControllerDownload = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<reportExportsControllerDownloadResponse> => {
+  return http<reportExportsControllerDownloadResponse>(getReportExportsControllerDownloadUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getReportExportsControllerDownloadQueryKey = (id: string) => {
+  return [`/api/analytics/exports/${id}/download`] as const;
+};
+
+export const getReportExportsControllerDownloadQueryOptions = <
+  TData = Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerDownload>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getReportExportsControllerDownloadQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof reportExportsControllerDownload>>> = ({ signal }) =>
+    reportExportsControllerDownload(id, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ReportExportsControllerDownloadQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reportExportsControllerDownload>>
+>;
+export type ReportExportsControllerDownloadQueryError = void;
+
+export function useReportExportsControllerDownload<
+  TData = Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+  TError = void,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerDownload>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+          TError,
+          Awaited<ReturnType<typeof reportExportsControllerDownload>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReportExportsControllerDownload<
+  TData = Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerDownload>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+          TError,
+          Awaited<ReturnType<typeof reportExportsControllerDownload>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReportExportsControllerDownload<
+  TData = Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerDownload>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Link tải file (S3 ký sẵn, 15 phút)
+ */
+
+export function useReportExportsControllerDownload<
+  TData = Awaited<ReturnType<typeof reportExportsControllerDownload>>,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportExportsControllerDownload>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReportExportsControllerDownloadQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
