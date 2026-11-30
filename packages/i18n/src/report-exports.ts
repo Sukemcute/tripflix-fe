@@ -1,0 +1,47 @@
+/** Trang admin xuất báo cáo chạy nền (TF123). Chỉ superadmin. */
+export const reportExports = {
+  description:
+    'Xuất file CSV chạy nền: bấm xong có thể rời trang, file sẵn sàng thì tải về. Cùng báo cáo người khác vừa xin thì dùng chung một file.',
+  formTitle: 'Xuất file mới',
+  kind: 'Loại báo cáo',
+  kinds: {
+    booking_funnel: 'Phễu đặt chỗ từ Reels',
+    user_activity: 'Hành vi người dùng',
+    ai_usage: 'Chi phí AI',
+    synthetic: 'Dữ liệu mẫu (đo tải)',
+  },
+  period: 'Khoảng thời gian',
+  periods: {
+    last7: '7 ngày gần nhất',
+    last30: '30 ngày gần nhất',
+    last90: '90 ngày gần nhất',
+    prevMonth: 'Tháng trước',
+  },
+  periodHint: 'Ngày theo giờ Việt Nam. Kỳ đã kết thúc (như tháng trước) dùng chung file lâu hơn vì số liệu không đổi nữa.',
+  submit: 'Xuất file',
+  submitting: 'Đang gửi…',
+  exportThis: 'Xuất file CSV',
+  created: 'Đã xếp hàng. File sẽ có trong danh sách bên dưới.',
+  deduplicated: 'Báo cáo này vừa có người xin, bạn dùng chung file đó, không phải chờ tạo lại.',
+  busy: (seconds: number) => `Hệ thống đang bận xuất nhiều file. Thử lại sau khoảng ${seconds} giây.`,
+  userLimit: (seconds: number) =>
+    `Bạn đang có nhiều file chưa xuất xong. Đợi các file đó xong hoặc thử lại sau ${seconds} giây.`,
+  invalid: 'Không xuất được báo cáo này. Kiểm tra lại khoảng thời gian.',
+  listTitle: 'File của tôi',
+  listHint: 'Giữ 7 ngày rồi tự xoá. Danh sách tự cập nhật khi còn file đang xuất.',
+  empty: 'Chưa có file nào. Chọn báo cáo ở trên rồi bấm Xuất file.',
+  refresh: 'Làm mới',
+  download: 'Tải',
+  downloading: 'Đang mở…',
+  columns: { file: 'File', status: 'Trạng thái', progress: 'Số dòng', size: 'Dung lượng', createdAt: 'Lúc xin' },
+  statuses: {
+    queued: 'Đang chờ',
+    running: 'Đang xuất',
+    succeeded: 'Xong',
+    failed: 'Lỗi',
+    expired: 'Đã hết hạn',
+  },
+  retrying: (attempts: number) => `Đang thử lại (lần ${attempts})`,
+  rows: (count: string) => `${count} dòng`,
+  rowsOf: (done: string, total: string) => `${done} / ${total} dòng`,
+} as const;

@@ -13,6 +13,7 @@ import { EmptyState } from '@/ui/states';
 import { readEnumParam, readPageParam } from '@/ui/url-params';
 import { useDetailParam } from '@/ui/use-detail-param';
 import { useUrlParams } from '@/ui/use-url-params';
+import { ExportThisButton } from '../report-exports/report-exports-workspace';
 import { AdminApiError } from '../shell/api-state';
 import { UserActivityDrawer } from './user-activity-drawer';
 import { UserActivityChart } from './user-activity-overview';
@@ -110,7 +111,7 @@ export function UserActivityWorkspace() {
 
   return (
     <div className="space-y-5">
-      <FilterToolbar summary={copy.autoRefresh}>
+      <FilterToolbar summary={copy.autoRefresh} actions={<ExportThisButton kind="user_activity" range={range} />}>
         <SelectField
           label={copy.range}
           value={String(days)}
