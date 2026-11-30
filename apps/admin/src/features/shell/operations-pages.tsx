@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useContext } from 'react';
 import { moderationApi } from '@tripflix/api-client';
 import type { ModerationLogDto } from '@tripflix/api-client/core-api/model/index';
 import { adminIndexHealthControllerCheck } from '@tripflix/api-client/core-api/admin-index-health/admin-index-health';
@@ -14,10 +15,14 @@ import { StatusBadge, type StatusTone } from '@/ui/status-badge';
 import { AdminApiError } from './api-state';
 import { exportModerationCsv } from './operations-csv';
 import { Panel } from './operations-ui';
+import { AdminModulesContext } from './module-access';
 
 const copy = vi.adminOperations;
 
 export function OperationsAlerts() {
+  const modules = useContext(AdminModulesContext);
+  const canModerate = modules.includes('/moderation');
+  const canMonitorSearch = modules.includes('/search-monitor');
   const stats = useQuery({
     queryKey: ['moderation', 'stats'],
     queryFn: ({ signal }) => moderationApi.stats(signal),
@@ -25,6 +30,7 @@ export function OperationsAlerts() {
   });
   const health = useQuery({
     queryKey: ['admin', 'search-index-health'],
+    enabled: canMonitorSearch,
     queryFn: async ({ signal }) => (await adminIndexHealthControllerCheck({ signal })).data,
     refetchInterval: 60_000,
   });
@@ -35,28 +41,42 @@ export function OperationsAlerts() {
     { label: copy.deferred, count: stats.data?.deferredScans, href: '/moderation' },
   ].filter((item) => item.count && item.count > 0);
   const workers =
-    health.data?.workers.filter((worker) => ['attention', 'offline'].includes(worker.status)) ?? [];
-  const rowClass = 'flex items-center gap-3 px-3 py-3 transition-colors duration-150 ease-adm hover:bg-surface';
+    (canMonitorSearch &&
+      health.data?.workers.filter((worker) => ['attention', 'offline'].includes(worker.status))) ||
+    [];
+  const rowClass =
+    'flex items-center gap-3 px-3 py-3 transition-colors duration-150 ease-adm hover:bg-surface';
   return (
     <div className="space-y-3">
       <AdminApiError error={stats.error} retry={() => void stats.refetch()} />
-      <AdminApiError error={health.error} retry={() => void health.refetch()} />
-      {stats.isPending || health.isPending ? (
+      {canMonitorSearch && <AdminApiError error={health.error} retry={() => void health.refetch()} />}
+      {stats.isPending || (canMonitorSearch && health.isPending) ? (
         <LoadingState />
       ) : items.length || workers.length ? (
         <ul className="divide-y divide-border border-y border-border">
-          {items.map((item) => (
-            <li key={item.label}>
-              <Link href={item.href} className={rowClass}>
+          {items.map((item) => {
+            const content = (
+              <>
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true" />
                 <span className="flex-1 text-[13px]">{item.label}</span>
-                <span className="text-xs text-text-muted">{copy.open}</span>
+                {canModerate && <span className="text-xs text-text-muted">{copy.open}</span>}
                 <strong className="min-w-8 text-right text-sm font-semibold text-coral-ink tabular-nums">
                   {item.count}
                 </strong>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+            return (
+              <li key={item.label}>
+                {canModerate ? (
+                  <Link href={item.href} className={rowClass}>
+                    {content}
+                  </Link>
+                ) : (
+                  <div className={rowClass}>{content}</div>
+                )}
+              </li>
+            );
+          })}
           {workers.map((worker) => (
             <li key={worker.id}>
               <Link href="/search-monitor" className={rowClass}>
@@ -69,7 +89,7 @@ export function OperationsAlerts() {
           ))}
         </ul>
       ) : (
-        !stats.error && !health.error && <EmptyState title={copy.noAlerts} />
+        !stats.error && (!canMonitorSearch || !health.error) && <EmptyState title={copy.noAlerts} />
       )}
     </div>
   );
@@ -118,7 +138,9 @@ export function OperationsLog({ exportable = false }: { exportable?: boolean }) 
           <span className="block text-text-muted">
             {item.targetType === 'comment' ? copy.comments : copy.posts}
           </span>
-          <code className="block max-w-56 truncate font-mono text-xs">{item.commentId ?? item.postId ?? '—'}</code>
+          <code className="block max-w-56 truncate font-mono text-xs">
+            {item.commentId ?? item.postId ?? '—'}
+          </code>
         </>
       ),
     },
@@ -137,7 +159,9 @@ export function OperationsLog({ exportable = false }: { exportable?: boolean }) 
         <>
           <span className="block">{item.actorType === 'system' ? copy.system : copy.staff}</span>
           {item.actorType !== 'system' && (
-            <code className="block max-w-48 truncate font-mono text-xs text-text-muted">{item.moderatorId}</code>
+            <code className="block max-w-48 truncate font-mono text-xs text-text-muted">
+              {item.moderatorId}
+            </code>
           )}
         </>
       ),
