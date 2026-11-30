@@ -20,9 +20,11 @@ import { aiUsage } from './ai-usage';
 import { userActivity } from './user-activity';
 import { seo } from './seo';
 import { shell } from './shell';
+import { emailUpdates } from './email-updates';
 
 // Chữ tiếng Việt hiện cho người dùng. Thêm khoá mới ở đây, không viết chữ thẳng trong component.
 export const vi = {
+  emailUpdates,
   seo,
   shell,
   analytics,

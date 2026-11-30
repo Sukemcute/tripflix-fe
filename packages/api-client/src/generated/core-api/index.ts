@@ -9,6 +9,7 @@ export * from './auth/auth';
 export * from './checkout/checkout';
 export * from './content-saved-itineraries/content-saved-itineraries';
 export * from './discovery/discovery';
+export * from './email-updates/email-updates';
 export * from './feed/feed';
 export * from './flights/flights';
 export * from './health/health';

@@ -11,6 +11,15 @@
   --shadow-adm-float: 0 8px 24px rgb(0 0 0 / 0.06);
 }
 
+/* Viền Admin rõ hơn trên nền sáng, ô nhập và bộ lọc cần ranh giới rõ hơn khung nội dung. */
+:root {
+  --color-border: color-mix(in srgb, var(--color-text-muted) 58%, var(--color-background));
+}
+
+:where(.adm-control, .admin-login-form input, .admin-login-form select) {
+  --color-border: color-mix(in srgb, var(--color-text-muted) 78%, var(--color-background));
+}
+
 .adm-dialog::backdrop {
   background: var(--color-overlay);
 }
