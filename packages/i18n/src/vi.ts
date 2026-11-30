@@ -19,6 +19,7 @@ import { analytics } from './analytics';
 import { aiUsage } from './ai-usage';
 import { userActivity } from './user-activity';
 import { bookingFunnel } from './booking-funnel';
+import { reportExports } from './report-exports';
 import { seo } from './seo';
 import { shell } from './shell';
 import { emailUpdates } from './email-updates';
@@ -34,6 +35,7 @@ export const vi = {
   aiUsage,
   userActivity,
   bookingFunnel,
+  reportExports,
   adminOperations,
   adminOrders,
   searchMonitoring,
@@ -74,6 +76,7 @@ export const vi = {
     aiUsage: 'Chi phí AI',
     userActivity: 'Hành vi người dùng',
     bookingFunnel: 'Phễu đặt chỗ',
+    exports: 'Xuất báo cáo',
     searchMonitoring: 'Theo dõi tìm kiếm',
     searchJobs: 'Job tìm kiếm',
     recommendJobs: 'Job gợi ý',
