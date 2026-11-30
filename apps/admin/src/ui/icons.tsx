@@ -130,6 +130,13 @@ export const RecommendJobsIcon = (props: IconProps) => (
   </Icon>
 );
 
+/** Phễu: Reels → bấm Đặt → đơn (TF122). */
+export const BookingFunnelIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4Z" />
+  </Icon>
+);
+
 export const AiUsageIcon = (props: IconProps) => (
   <Icon {...props}>
     <rect width="16" height="16" x="4" y="4" rx="2" />
@@ -199,6 +206,7 @@ export type AdminIconName =
   | 'reports'
   | 'orders'
   | 'inventory'
+  | 'bookingFunnel'
   | 'userActivity'
   | 'staff'
   | 'analytics'
@@ -216,6 +224,7 @@ export const adminIcons: Record<AdminIconName, (props: IconProps) => ReactNode> 
   reports: ReportsIcon,
   orders: OrdersIcon,
   inventory: InventoryIcon,
+  bookingFunnel: BookingFunnelIcon,
   userActivity: UserActivityIcon,
   staff: StaffIcon,
   analytics: AnalyticsIcon,

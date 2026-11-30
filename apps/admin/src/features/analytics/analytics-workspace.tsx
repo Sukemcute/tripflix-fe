@@ -24,11 +24,12 @@ import { buildDrawerNavigation, useDetailParam } from '@/ui/use-detail-param';
 import { AdminApiError } from '../shell/api-state';
 import { Panel } from '../shell/operations-ui';
 import { MetricChart, formatMetric, formatTime } from './metric-chart';
+import { PipelineAlert, PipelineHealthPanel, usePipelineHealth } from './pipeline-health';
 import styles from './analytics.module.css';
 
 const copy = vi.analytics;
 type Range = keyof typeof copy.ranges;
-type TabId = 'overview' | 'traces';
+type TabId = 'overview' | 'traces' | 'pipeline';
 const percent = (value: number | null | undefined) =>
   value == null ? copy.none : `${formatMetric(value * 100, 2)}%`;
 const ms = (value: number | null | undefined) =>
@@ -290,6 +291,8 @@ export function AnalyticsWorkspace() {
     refetchIntervalInBackground: false,
     retry: false,
   });
+  // Đọc dây chuyền ở mọi tab để báo ngay khi có group đứng (TF122).
+  const pipeline = usePipelineHealth(range, interval);
   const overviewData = overview.isError ? undefined : overview.data;
   const tracesData = traces.isError ? undefined : traces.data;
   const summary = overviewData?.summary;
@@ -303,6 +306,7 @@ export function AnalyticsWorkspace() {
   ].sort();
   const refresh = () => {
     void overview.refetch();
+    void pipeline.refetch();
     if (tab === 'traces') void traces.refetch();
     if (service) void catalog.refetch();
   };
@@ -383,8 +387,10 @@ export function AnalyticsWorkspace() {
         tabs={[
           { id: 'overview', label: copy.overview },
           { id: 'traces', label: copy.traces },
+          { id: 'pipeline', label: copy.eventPipeline.tab },
         ]}
       />
+      <PipelineAlert health={pipeline.isError ? undefined : pipeline.data} />
       <AdminApiError
         error={overview.error}
         retry={() => {
@@ -393,7 +399,9 @@ export function AnalyticsWorkspace() {
       />
       {overview.isPending && <LoadingState />}
       <TabPanel idPrefix="analytics" active={tab}>
-        {tab === 'overview' ? (
+        {tab === 'pipeline' ? (
+          <PipelineHealthPanel query={pipeline} />
+        ) : tab === 'overview' ? (
           <div className="space-y-4">
             <SourceNotice source={overviewData?.metricsSource} kind="metrics" />
             <MetricStrip

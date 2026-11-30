@@ -27,9 +27,13 @@ import type {
   AiUsageControllerGetAiUsageParams,
   AiUsageResponseDto,
   AiUserUsageResponseDto,
+  BookingFunnelControllerOverviewParams,
+  BookingFunnelResponseDto,
   ObservabilityControllerGetOverviewParams,
+  ObservabilityControllerGetPipelineParams,
   ObservabilityControllerListTracesParams,
   ObservabilityDto,
+  PipelineHealthDto,
   TraceDetailDto,
   TraceListDto,
   UserActivityControllerDetailParams,
@@ -362,6 +366,168 @@ export function useObservabilityControllerGetOverview<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getObservabilityControllerGetOverviewQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type observabilityControllerGetPipelineResponse200 = {
+  data: PipelineHealthDto;
+  status: 200;
+};
+
+export type observabilityControllerGetPipelineResponseSuccess =
+  observabilityControllerGetPipelineResponse200 & {
+    headers: Headers;
+  };
+export type observabilityControllerGetPipelineResponse = observabilityControllerGetPipelineResponseSuccess;
+
+export const getObservabilityControllerGetPipelineUrl = (
+  params?: ObservabilityControllerGetPipelineParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/analytics/observability/pipeline?${stringifiedParams}`
+    : `/api/analytics/observability/pipeline`;
+};
+
+/**
+ * Trạng thái đọc thẳng Redis (cache 10 giây). Số đã xử lý, lỗi lấy từ Prometheus trong khoảng range.
+ * @summary Sức khoẻ dây chuyền sự kiện: lag, pending, consumer còn chạy theo group, dead-letter, số đã xử lý (TF122)
+ */
+export const observabilityControllerGetPipeline = async (
+  params?: ObservabilityControllerGetPipelineParams,
+  options?: Parameters<typeof http>[1],
+): Promise<observabilityControllerGetPipelineResponse> => {
+  return http<observabilityControllerGetPipelineResponse>(getObservabilityControllerGetPipelineUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getObservabilityControllerGetPipelineQueryKey = (
+  params?: ObservabilityControllerGetPipelineParams,
+) => {
+  return [`/api/analytics/observability/pipeline`, ...(params ? [params] : [])] as const;
+};
+
+export const getObservabilityControllerGetPipelineQueryOptions = <
+  TData = Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+  TError = unknown,
+>(
+  params?: ObservabilityControllerGetPipelineParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof observabilityControllerGetPipeline>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getObservabilityControllerGetPipelineQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof observabilityControllerGetPipeline>>> = ({
+    signal,
+  }) => observabilityControllerGetPipeline(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ObservabilityControllerGetPipelineQueryResult = NonNullable<
+  Awaited<ReturnType<typeof observabilityControllerGetPipeline>>
+>;
+export type ObservabilityControllerGetPipelineQueryError = unknown;
+
+export function useObservabilityControllerGetPipeline<
+  TData = Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+  TError = unknown,
+>(
+  params: undefined | ObservabilityControllerGetPipelineParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof observabilityControllerGetPipeline>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+          TError,
+          Awaited<ReturnType<typeof observabilityControllerGetPipeline>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useObservabilityControllerGetPipeline<
+  TData = Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+  TError = unknown,
+>(
+  params?: ObservabilityControllerGetPipelineParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof observabilityControllerGetPipeline>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+          TError,
+          Awaited<ReturnType<typeof observabilityControllerGetPipeline>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useObservabilityControllerGetPipeline<
+  TData = Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+  TError = unknown,
+>(
+  params?: ObservabilityControllerGetPipelineParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof observabilityControllerGetPipeline>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Sức khoẻ dây chuyền sự kiện: lag, pending, consumer còn chạy theo group, dead-letter, số đã xử lý (TF122)
+ */
+
+export function useObservabilityControllerGetPipeline<
+  TData = Awaited<ReturnType<typeof observabilityControllerGetPipeline>>,
+  TError = unknown,
+>(
+  params?: ObservabilityControllerGetPipelineParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof observabilityControllerGetPipeline>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getObservabilityControllerGetPipelineQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -1787,6 +1953,174 @@ export function useAiInsightsControllerTrace<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getAiInsightsControllerTraceQueryOptions(turnId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type bookingFunnelControllerOverviewResponse200 = {
+  data: BookingFunnelResponseDto;
+  status: 200;
+};
+
+export type bookingFunnelControllerOverviewResponse400 = {
+  data: void;
+  status: 400;
+};
+
+export type bookingFunnelControllerOverviewResponseSuccess = bookingFunnelControllerOverviewResponse200 & {
+  headers: Headers;
+};
+export type bookingFunnelControllerOverviewResponseError = bookingFunnelControllerOverviewResponse400 & {
+  headers: Headers;
+};
+
+export type bookingFunnelControllerOverviewResponse =
+  bookingFunnelControllerOverviewResponseSuccess | bookingFunnelControllerOverviewResponseError;
+
+export const getBookingFunnelControllerOverviewUrl = (params?: BookingFunnelControllerOverviewParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/analytics/booking-funnel?${stringifiedParams}`
+    : `/api/analytics/booking-funnel`;
+};
+
+/**
+ * Ngày theo giờ Việt Nam, gồm cả from và to. Mặc định 7 ngày tới hôm nay, tối đa 90 ngày. Các bước đếm trong cùng khoảng, không theo dõi từng người qua các bước; tỉ lệ tính theo số người.
+ * @summary Phễu Reels → bấm Đặt → đơn đã trả: số lượt, số người, tỉ lệ chuyển, theo ngày và top bài
+ */
+export const bookingFunnelControllerOverview = async (
+  params?: BookingFunnelControllerOverviewParams,
+  options?: Parameters<typeof http>[1],
+): Promise<bookingFunnelControllerOverviewResponse> => {
+  return http<bookingFunnelControllerOverviewResponse>(getBookingFunnelControllerOverviewUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getBookingFunnelControllerOverviewQueryKey = (
+  params?: BookingFunnelControllerOverviewParams,
+) => {
+  return [`/api/analytics/booking-funnel`, ...(params ? [params] : [])] as const;
+};
+
+export const getBookingFunnelControllerOverviewQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+  TError = void,
+>(
+  params?: BookingFunnelControllerOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingFunnelControllerOverview>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getBookingFunnelControllerOverviewQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingFunnelControllerOverview>>> = ({ signal }) =>
+    bookingFunnelControllerOverview(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type BookingFunnelControllerOverviewQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingFunnelControllerOverview>>
+>;
+export type BookingFunnelControllerOverviewQueryError = void;
+
+export function useBookingFunnelControllerOverview<
+  TData = Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+  TError = void,
+>(
+  params: undefined | BookingFunnelControllerOverviewParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingFunnelControllerOverview>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof bookingFunnelControllerOverview>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useBookingFunnelControllerOverview<
+  TData = Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+  TError = void,
+>(
+  params?: BookingFunnelControllerOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingFunnelControllerOverview>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof bookingFunnelControllerOverview>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useBookingFunnelControllerOverview<
+  TData = Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+  TError = void,
+>(
+  params?: BookingFunnelControllerOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingFunnelControllerOverview>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Phễu Reels → bấm Đặt → đơn đã trả: số lượt, số người, tỉ lệ chuyển, theo ngày và top bài
+ */
+
+export function useBookingFunnelControllerOverview<
+  TData = Awaited<ReturnType<typeof bookingFunnelControllerOverview>>,
+  TError = void,
+>(
+  params?: BookingFunnelControllerOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingFunnelControllerOverview>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingFunnelControllerOverviewQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

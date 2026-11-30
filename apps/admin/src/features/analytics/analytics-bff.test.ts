@@ -52,6 +52,23 @@ it('forwards AI usage with query and the server session, alongside observability
   }
 });
 
+it('forwards the booking funnel and pipeline health read-only (TF122)', async () => {
+  const { fetch, cookie } = await login();
+  for (const path of ['analytics/booking-funnel', 'analytics/observability/pipeline']) {
+    const response = await GET(
+      new NextRequest(`${origin}/bff/api/${path}?range=1h`, { headers: { cookie } }),
+      context(path),
+    );
+    expect(response.status).toBe(200);
+    expect(fetch.mock.calls.at(-1)![0].pathname).toBe(`/api/${path}`);
+    const write = await POST(
+      new NextRequest(`${origin}/bff/api/${path}`, { method: 'POST', headers: { origin, cookie } }),
+      context(path),
+    );
+    expect(write.status).toBe(404);
+  }
+});
+
 it('requires a session for AI usage and does not forward unauthenticated requests', async () => {
   const fetch = vi.fn();
   vi.stubGlobal('fetch', fetch);
