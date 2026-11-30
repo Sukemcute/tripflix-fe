@@ -11,6 +11,8 @@ export const STATIC_SITEMAP_PATHS: ReadonlyArray<{ path: string; priority: numbe
   { path: '/flights', priority: 0.6 },
   { path: '/dieu-khoan-su-dung', priority: 0.2 },
   { path: '/chinh-sach-bao-mat', priority: 0.2 },
+  { path: '/quy-tac-cong-dong', priority: 0.2 },
+  { path: '/chinh-sach-kiem-duyet', priority: 0.2 },
 ];
 
 /** Số trang bài tối đa đọc cho một lần dựng sitemap (50 bài/trang), để crawler không kéo API quá lâu. */

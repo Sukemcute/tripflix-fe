@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './legal.module.css';
 
 /** Văn bản pháp lý: tiêu đề, ngày cập nhật, mở đầu và các mục (mỗi mục có `title` và một hay nhiều đoạn). */
@@ -9,7 +10,15 @@ export interface LegalCopy {
 }
 
 /** Mục nhiều ý hiện thành danh sách, mục một đoạn hiện thành đoạn văn. */
-export function LegalPage({ copy, idPrefix }: { copy: LegalCopy; idPrefix: string }) {
+export function LegalPage({
+  copy,
+  idPrefix,
+  related,
+}: {
+  copy: LegalCopy;
+  idPrefix: string;
+  related?: { label: string; links: readonly { href: string; label: string }[] };
+}) {
   return (
     <main id="content" className={`ota-container ${styles.page}`}>
       <article className={styles.card}>
@@ -36,6 +45,21 @@ export function LegalPage({ copy, idPrefix }: { copy: LegalCopy; idPrefix: strin
             </section>
           );
         })}
+        {related && (
+          <nav className={`${styles.section} ${styles.related}`} aria-label={related.label}>
+            {related.links.map(({ href, label }) =>
+              href.startsWith('mailto:') ? (
+                <a key={href} href={href}>
+                  {label}
+                </a>
+              ) : (
+                <Link key={href} href={href}>
+                  {label}
+                </Link>
+              ),
+            )}
+          </nav>
+        )}
       </article>
     </main>
   );

@@ -112,6 +112,8 @@ export function CaseDrawer({
     : [];
   const isTargetLive = !!item?.target && ['visible', 'published', 'held'].includes(item.target.status);
   const targetStatus = item?.target?.status;
+  const isSevereRemoval =
+    user?.role === 'superadmin' && (reasonCode === 'SCAM' || reasonCode === 'EXTREMISM') && !!notes.trim();
 
   const footer = item ? (
     <div className="w-full space-y-2">
@@ -314,7 +316,7 @@ export function CaseDrawer({
       {isRemoveOpen && (
         <ConfirmDialog
           title={copy.removeTitle}
-          description={copy.removeBody}
+          description={isSevereRemoval ? copy.removeSevereBody : copy.removeWithStrikeBody}
           confirmLabel={copy.remove}
           tone="danger"
           isPending={decision.isPending}

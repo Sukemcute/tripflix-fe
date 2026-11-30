@@ -21,6 +21,14 @@
   line-height: 1.6;
 }
 
+.policyLink {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .tabs {
   margin-bottom: 20px;
 }
@@ -48,6 +56,10 @@
   align-items: center;
   gap: 8px;
   width: 100%;
+}
+
+.decisionReference {
+  overflow-wrap: anywhere;
 }
 
 .icon {

@@ -126,6 +126,9 @@ export function ModerationStatus() {
       <header className={styles.header}>
         <h1 className={styles.title}>{text.title}</h1>
         <p className={styles.intro}>{text.intro}</p>
+        <Link className={styles.policyLink} href="/chinh-sach-kiem-duyet">
+          {vi.communityPolicies.enforcement.title}
+        </Link>
       </header>
       <div className={`${segmentedTabs.tabs} ${segmentedTabs.tabsAuto} ${styles.tabs}`} role="tablist">
         {(['decisions', 'reports'] as const).map((key) => (
@@ -159,7 +162,7 @@ export function ModerationStatus() {
             const isAppealClosed =
               !item.canAppeal && !item.appealStatus && ['hide', 'auto_hide', 'remove'].includes(item.action);
             return (
-              <article key={item.id} className={styles.card}>
+              <article key={item.id} id={`decision-${item.id}`} className={styles.card}>
                 <div className={styles.cardTop}>
                   <TargetChip type={item.targetType} />
                   <span className={styles.badge} data-tone={actionTones[item.action] ?? 'neutral'}>
@@ -169,6 +172,11 @@ export function ModerationStatus() {
                     {formatTime(item.createdAt)}
                   </time>
                 </div>
+                {item.action === 'remove' && (
+                  <p className={styles.footerNote}>
+                    {text.decisionReference} <code className={styles.decisionReference}>{item.id}</code>
+                  </p>
+                )}
                 {item.targetPreview && <blockquote className={styles.quote}>{item.targetPreview}</blockquote>}
                 <div className={styles.reason}>
                   <span className={styles.reasonIcon}>

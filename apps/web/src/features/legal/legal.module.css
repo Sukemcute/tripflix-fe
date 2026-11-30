@@ -45,6 +45,16 @@
   padding-left: 20px;
   list-style: disc;
 }
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 15px;
+}
+.related a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (max-width: 640px) {
   .card {
     padding: 24px;

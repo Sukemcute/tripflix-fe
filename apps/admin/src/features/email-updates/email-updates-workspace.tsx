@@ -18,6 +18,7 @@ import { SelectInput, TextField } from '@/ui/form-field';
 import { TabPanel, Tabs } from '@/ui/tabs';
 import { AdminApiError } from '../shell/api-state';
 import { EmailFormatToolbar } from './email-format-toolbar';
+import { AccountLockEmailEditor } from './account-lock-email-editor';
 
 const copy = vi.emailUpdates;
 const panelClass = 'min-w-0 rounded-adm-lg border border-border bg-background p-5';
@@ -26,7 +27,7 @@ const colors = ['textColor', 'accentColor', 'buttonTextColor'] as const;
 const MAX_CUSTOM_TEMPLATE_LENGTH = 12_000;
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 
-type WorkspaceTab = 'compose' | 'drafts';
+type WorkspaceTab = 'compose' | 'drafts' | 'account-lock';
 type Action = 'save' | 'preview' | 'test' | 'publish';
 type DraftEdits = { version: string | null; content: EmailUpdateContentDto };
 
@@ -69,6 +70,7 @@ export function EmailUpdatesWorkspace() {
         tabs={[
           { id: 'compose', label: copy.editor },
           { id: 'drafts', label: copy.drafts, count: savedDrafts.length },
+          { id: 'account-lock', label: copy.accountLock.tab },
         ]}
       />
       <div hidden={tab !== 'compose'}>
@@ -232,6 +234,11 @@ export function EmailUpdatesWorkspace() {
               </ul>
             )}
           </section>
+        </TabPanel>
+      </div>
+      <div hidden={tab !== 'account-lock'}>
+        <TabPanel idPrefix={tabsId} active="account-lock">
+          <AccountLockEmailEditor active={tab === 'account-lock'} />
         </TabPanel>
       </div>
       {selectedPublication && (

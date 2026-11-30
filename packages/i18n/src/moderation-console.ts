@@ -108,6 +108,8 @@ export const moderationConsole = {
     noteLabel: 'Nhận xét xử lý',
     closeCase: 'Đóng hồ sơ',
     hideTemp: 'Ẩn tạm thời',
+    removeWithStrikeBody: 'Gỡ nội dung sẽ ghi một strike nếu vi phạm này chưa được tính. Tái phạm sau thời hạn hạn chế có thể dẫn đến khóa tài khoản.',
+    removeSevereBody: 'Gỡ nội dung với lý do và căn cứ này xác nhận vi phạm nghiêm trọng và có thể khóa tài khoản ngay.',
     restore: 'Khôi phục',
     remove: 'Gỡ',
     removeTitle: 'Gỡ nội dung này?',

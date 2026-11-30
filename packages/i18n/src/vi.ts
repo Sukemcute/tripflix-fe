@@ -22,10 +22,12 @@ import { bookingFunnel } from './booking-funnel';
 import { seo } from './seo';
 import { shell } from './shell';
 import { emailUpdates } from './email-updates';
+import { communityPolicies } from './community-policies';
 
 // Chữ tiếng Việt hiện cho người dùng. Thêm khoá mới ở đây, không viết chữ thẳng trong component.
 export const vi = {
   emailUpdates,
+  communityPolicies,
   seo,
   shell,
   analytics,

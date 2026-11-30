@@ -1,3 +1,4 @@
+export * from './account-lock-email/account-lock-email';
 export * from './admin/admin';
 export * from './admin-commerce/admin-commerce';
 export * from './admin-discovery-jobs/admin-discovery-jobs';
