@@ -7,12 +7,13 @@ const routesFor = (role: string, modules?: readonly string[]) =>
     .map((item) => item.href);
 
 describe('menu admin', () => {
-  it('superadmin thấy đủ 16 route, có trang email cập nhật và phễu đặt chỗ, không trùng', () => {
+  it('superadmin thấy đủ 17 route, có trang email cập nhật, phễu đặt chỗ và xuất báo cáo, không trùng', () => {
     const routes = routesFor('superadmin');
     expect(routes).toContain('/email-updates');
-    expect(routes).toHaveLength(16);
+    expect(routes).toHaveLength(17);
     expect(new Set(routes).size).toBe(routes.length);
     expect(routes).toContain('/booking-funnel');
+    expect(routes).toContain('/exports');
   });
 
   it('moderator chỉ thấy tổng quan và module được cấp', () => {

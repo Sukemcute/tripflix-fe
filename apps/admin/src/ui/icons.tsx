@@ -137,6 +137,14 @@ export const BookingFunnelIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const ExportsIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M12 15V3" />
+  </Icon>
+);
+
 export const AiUsageIcon = (props: IconProps) => (
   <Icon {...props}>
     <rect width="16" height="16" x="4" y="4" rx="2" />
@@ -204,6 +212,7 @@ export type AdminIconName =
   | 'alerts'
   | 'audit'
   | 'reports'
+  | 'exports'
   | 'orders'
   | 'inventory'
   | 'bookingFunnel'
@@ -222,6 +231,7 @@ export const adminIcons: Record<AdminIconName, (props: IconProps) => ReactNode> 
   alerts: AlertsIcon,
   audit: AuditIcon,
   reports: ReportsIcon,
+  exports: ExportsIcon,
   orders: OrdersIcon,
   inventory: InventoryIcon,
   bookingFunnel: BookingFunnelIcon,

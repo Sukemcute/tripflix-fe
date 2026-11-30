@@ -51,6 +51,13 @@ export const adminNavGroups: readonly AdminNavGroup[] = [
         minRole: 'superadmin',
         description: operations.reportsHint,
       },
+      {
+        href: '/exports',
+        label: 'admin.exports',
+        icon: 'exports',
+        minRole: 'superadmin',
+        description: vi.reportExports.description,
+      },
     ],
   },
   {

@@ -15,6 +15,7 @@ import { EmptyState, LoadingState } from '@/ui/states';
 import { readEnumParam } from '@/ui/url-params';
 import { useUrlParams } from '@/ui/use-url-params';
 import { formatBucketLabel } from '../ai-usage/ai-usage-format';
+import { ExportThisButton } from '../report-exports/report-exports-workspace';
 import { AdminApiError } from '../shell/api-state';
 import { Panel } from '../shell/operations-ui';
 import { userActivityRange } from '../user-activity/user-activity-format';
@@ -102,10 +103,13 @@ export function BookingFunnelWorkspace() {
       <FilterToolbar
         summary={copy.note}
         actions={
-          <AdminButton onClick={() => void funnel.refetch()} disabled={funnel.isFetching}>
-            <RefreshIcon width={14} height={14} />
-            {copy.refresh}
-          </AdminButton>
+          <>
+            <ExportThisButton kind="booking_funnel" range={range} />
+            <AdminButton onClick={() => void funnel.refetch()} disabled={funnel.isFetching}>
+              <RefreshIcon width={14} height={14} />
+              {copy.refresh}
+            </AdminButton>
+          </>
         }
       >
         <SelectField
