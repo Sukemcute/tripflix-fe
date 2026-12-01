@@ -39,3 +39,43 @@ export function formatDuration(totalSeconds: number): string {
   const ss = String(s % 60).padStart(2, '0');
   return `${mm}:${ss}`;
 }
+
+export type SummarySectionKind = 'pros' | 'cons' | 'gaps';
+export type SummarySection = { kind: SummarySectionKind | null; items: string[] };
+
+/** Nhãn mục mà tripflix-ai ghép vào chuỗi tóm tắt: "Khen: a; b. Chê: c. Khác video: d." */
+const SUMMARY_LABELS: Record<string, SummarySectionKind> = {
+  Khen: 'pros',
+  Chê: 'cons',
+  'Khác video': 'gaps',
+};
+const SUMMARY_SECTION_START = /(?:^|\s)(Khen|Chê|Khác video):\s*/g;
+
+/** "cuối tuần đông, chờ lâu." → "Cuối tuần đông, chờ lâu" */
+function tidySummaryItem(item: string): string {
+  const text = item.trim().replace(/[.;\s]+$/u, '');
+  return text.charAt(0).toLocaleUpperCase('vi-VN') + text.slice(1);
+}
+
+/**
+ * Tách chuỗi tóm tắt bình luận thành từng mục (Khen, Chê, Khác video), mỗi ý (ngăn bằng ";") một phần tử.
+ * Chuỗi không có nhãn (AI đổi khuôn) thì trả về một mục `kind: null` chứa nguyên đoạn.
+ */
+export function parseSummarySections(summary: string): SummarySection[] {
+  const starts = [...summary.matchAll(SUMMARY_SECTION_START)];
+  const whole = summary.trim();
+  if (starts.length === 0) return whole ? [{ kind: null, items: [whole] }] : [];
+  const sections: SummarySection[] = [];
+  const lead = summary.slice(0, starts[0]!.index).trim();
+  if (lead) sections.push({ kind: null, items: [lead] });
+  starts.forEach((match, i) => {
+    const end = starts[i + 1]?.index ?? summary.length;
+    const items = summary
+      .slice(match.index + match[0].length, end)
+      .split(';')
+      .map(tidySummaryItem)
+      .filter(Boolean);
+    if (items.length > 0) sections.push({ kind: SUMMARY_LABELS[match[1]!]!, items });
+  });
+  return sections;
+}

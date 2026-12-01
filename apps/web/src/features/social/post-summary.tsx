@@ -2,8 +2,9 @@
 
 import { usePostSummary, useSummaryExperience } from '@tripflix/api-client';
 import { t, vi } from '@tripflix/i18n';
+import { parseSummarySections, type SummarySectionKind } from '@tripflix/utils';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import styles from './post-summary.module.css';
 import { LoadingDots } from '@/features/shared/loading-dots';
 
@@ -45,7 +46,9 @@ export function CommunitySummary({ postId }: { postId: string }) {
       ) : flow.isLoading ? (
         <div className={styles.body}>
           <output className={styles.loading}>
-            <strong>{query.fetchStatus === 'paused' ? copy.offline : <LoadingDots label={copy.loading} />}</strong>
+            <strong>
+              {query.fetchStatus === 'paused' ? copy.offline : <LoadingDots label={copy.loading} />}
+            </strong>
             <span>{copy.loadingHint}</span>
             <span className={styles.skeleton} aria-hidden="true" />
             <span className={styles.skeleton} aria-hidden="true" />
@@ -93,30 +96,65 @@ export function CommunitySummary({ postId }: { postId: string }) {
   );
 }
 
+/** Số ý mỗi mục hiện khi thu gọn; panel Reels hẹp nên chỉ 2, đủ thấy cả Khen lẫn Chê. */
+const COLLAPSED_ITEMS = 2;
+const SECTION_LABEL: Record<SummarySectionKind, string> = {
+  pros: copy.sectionPros,
+  cons: copy.sectionCons,
+  gaps: copy.sectionGaps,
+};
+
+function SectionIcon({ kind }: { kind: SummarySectionKind }) {
+  if (kind === 'gaps') {
+    return (
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        <path d="M12 9v4M12 17h.01" />
+      </svg>
+    );
+  }
+  // Ngón cái lên cho Khen, lật dọc thành ngón cái xuống cho Chê.
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={kind === 'cons' ? { transform: 'scale(1, -1)' } : undefined}
+    >
+      <path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z" />
+    </svg>
+  );
+}
+
 /**
  * Tóm tắt bình luận ở đầu panel bình luận Reels, cùng hành vi với mobile (TF44): tự tải, chỉ hiện khi đã có
- * bản tóm tắt; đang tải, chưa đủ bình luận hay lỗi thì không hiện gì. Panel web hẹp nên nội dung gọn 4 dòng,
- * bấm "Xem thêm" để đọc hết.
+ * bản tóm tắt; đang tải, chưa đủ bình luận hay lỗi thì không hiện gì. Mỗi mục (Khen, Chê, Khác với video) một
+ * khối có icon, mỗi ý một dòng; thu gọn thì mỗi mục hiện {@link COLLAPSED_ITEMS} ý, bấm "Xem thêm" để đọc hết.
  */
 export function ReelCommentSummary({ postId }: { postId: string }) {
   const { data: summary } = usePostSummary(postId, { autoLoad: true });
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const textRef = useRef<HTMLParagraphElement | null>(null);
   const text = summary?.status === 'ready' ? summary.summary : null;
+  const sections = useMemo(() => (text ? parseSummarySections(text) : []), [text]);
 
-  // Chỉ hiện "Xem thêm" khi nội dung thật sự dài hơn 4 dòng (đo lại khi panel đổi bề ngang).
-  useEffect(() => {
-    const element = textRef.current;
-    if (!element || isExpanded) return;
-    const observer = new ResizeObserver(() => {
-      setIsOverflowing(element.scrollHeight > element.clientHeight + 1);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [text, isExpanded]);
-
-  if (!summary || !text) return null;
+  if (!summary || sections.length === 0) return null;
+  const hasMore = sections.some((section) => section.kind && section.items.length > COLLAPSED_ITEMS);
   return (
     <section className={`${styles.root} ${styles.reelCompact}`} aria-label={copy.resultTitle}>
       <div className={styles.header}>
@@ -126,7 +164,6 @@ export function ReelCommentSummary({ postId }: { postId: string }) {
             <span>{copy.resultTitle}</span>
             <span className={styles.ai}>{copy.badge}</span>
           </h2>
-          <p>{t('summary.basedOn', { count: summary.commentCount })}</p>
         </div>
       </div>
       {summary.hasSafetyWarnings && (
@@ -135,10 +172,28 @@ export function ReelCommentSummary({ postId }: { postId: string }) {
           <p>{copy.safety}</p>
         </div>
       )}
-      <p ref={textRef} className={`${styles.reelText} ${isExpanded ? '' : styles.reelTextClamped}`}>
-        {text}
-      </p>
-      {(isOverflowing || isExpanded) && (
+      {sections.map((section, i) =>
+        section.kind ? (
+          <div key={i} className={`${styles.reelSection} ${styles[section.kind]}`}>
+            <h3 className={styles.reelSectionTitle}>
+              <span className={styles.reelSectionIcon}>
+                <SectionIcon kind={section.kind} />
+              </span>
+              {SECTION_LABEL[section.kind]}
+            </h3>
+            <ul className={styles.reelItems}>
+              {(isExpanded ? section.items : section.items.slice(0, COLLAPSED_ITEMS)).map((item, j) => (
+                <li key={j}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p key={i} className={styles.reelText}>
+            {section.items.join(' ')}
+          </p>
+        ),
+      )}
+      {hasMore && (
         <button
           type="button"
           className={styles.textAction}
