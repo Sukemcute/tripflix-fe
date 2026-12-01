@@ -11,6 +11,8 @@ export interface AdminUserDto {
   id: string;
   email: string;
   displayName: string;
+  /** @tên công khai, duy nhất, chữ thường */
+  username: string;
   role: AdminUserDtoRole;
   createdAt: string;
   status: AdminUserDtoStatus;

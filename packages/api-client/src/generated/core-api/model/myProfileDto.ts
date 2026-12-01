@@ -13,6 +13,8 @@ export interface MyProfileDto {
   id: string;
   email: string;
   displayName: string;
+  /** @tên công khai, duy nhất, chữ thường */
+  username: string;
   role: MyProfileDtoRole;
   createdAt: string;
   /** Đã xác thực email (TF05D). false: chưa đăng bài, bình luận được; gửi lại link bằng POST /auth/email/verification */

@@ -172,7 +172,7 @@ describe('MentionPicker document listeners gắn đúng 1 lần và luôn gọi 
     const onClose1 = vi.fn();
     const onSelect1 = vi.fn();
     apiMocks.useUserSearch.mockReturnValue({
-      data: { items: [{ id: 'u1', displayName: 'Huy Thành' }], page: 1, hasMore: false },
+      data: { items: [{ id: 'u1', displayName: 'Huy Thành', username: 'huy_thanh' }], page: 1, hasMore: false },
       isLoading: false,
       isFetching: false,
       isPlaceholderData: false,
@@ -190,7 +190,7 @@ describe('MentionPicker document listeners gắn đúng 1 lần và luôn gọi 
     const onClose3 = vi.fn();
     const onSelect3 = vi.fn();
     apiMocks.useUserSearch.mockReturnValue({
-      data: { items: [{ id: 'u9', displayName: 'Minh An' }], page: 1, hasMore: false },
+      data: { items: [{ id: 'u9', displayName: 'Minh An', username: 'minh_an' }], page: 1, hasMore: false },
       isLoading: false,
       isFetching: false,
       isPlaceholderData: false,
@@ -219,7 +219,7 @@ describe('MentionPicker document listeners gắn đúng 1 lần và luôn gọi 
     expect(onSelect1).not.toHaveBeenCalled();
     expect(onSelect2).not.toHaveBeenCalled();
     expect(onSelect3).toHaveBeenCalledTimes(1);
-    expect(onSelect3).toHaveBeenCalledWith({ id: 'u9', displayName: 'Minh An' });
+    expect(onSelect3).toHaveBeenCalledWith({ id: 'u9', displayName: 'Minh An', username: 'minh_an' });
 
     // Bấm ra ngoài -> gọi onClose3 mới nhất
     const mouseHandler = [...mousedownListeners][0]!;

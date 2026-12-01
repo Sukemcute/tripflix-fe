@@ -4,7 +4,7 @@ import { authorVlogsQueryKey, publicProfileQueryKey } from '@tripflix/api-client
 import { createProfileHydrationState } from './profile-hydration';
 import { makePost } from './seo-fixtures';
 
-const profile = { id: 'u1', displayName: 'Mai', followerCount: 12, followingCount: 3, likeCount: 40 };
+const profile = { id: 'u1', displayName: 'Mai', username: 'mai', followerCount: 12, followingCount: 3, likeCount: 40 };
 const vlogPage = { items: [makePost({ id: 'v1' })], nextCursor: 'c2', hasMore: true };
 
 /** Mô phỏng phía client: nạp trạng thái server gửi xuống rồi đọc lại đúng khoá. */

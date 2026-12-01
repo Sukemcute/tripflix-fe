@@ -156,14 +156,15 @@ export function prepareCommentSubmission(
 }
 
 /**
- * Chèn một tag người dùng vào vị trí con trỏ (thay thế phần `@query` đang gõ).
+ * Chèn tag `@username` vào vị trí con trỏ (thay thế phần `@query` đang gõ). Username là duy nhất nên hai người
+ * cùng tên hiển thị vẫn phân biệt được trong bình luận; tag vẫn lưu theo userId.
  * Thêm khoảng trắng sau tên để người dùng gõ tiếp tự nhiên.
  * Cập nhật offset của các mention phía sau.
  */
 export function insertMentionTag(
   text: string,
   cursorPos: number,
-  user: { id: string; displayName: string },
+  user: { id: string; username: string },
   existingMentions: readonly CommentMention[] = [],
 ): { newText: string; newCursor: number; newMentions: CommentMention[] } {
   const active = getMentionQueryAtCursor(text, cursorPos, existingMentions);
@@ -178,7 +179,7 @@ export function insertMentionTag(
     replaceEnd++;
   }
 
-  const tag = `@${user.displayName}`;
+  const tag = `@${user.username}`;
   const inserted = `${tag} `;
   const textBefore = text.slice(0, atIndex);
   const textAfter = text.slice(replaceEnd);

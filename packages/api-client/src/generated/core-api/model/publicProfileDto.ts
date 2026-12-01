@@ -8,6 +8,8 @@
 export interface PublicProfileDto {
   id: string;
   displayName: string;
+  /** @tên công khai, duy nhất */
+  username: string;
   followerCount: number;
   followingCount: number;
   /** Tổng cảm xúc trên các bài công khai của người này */

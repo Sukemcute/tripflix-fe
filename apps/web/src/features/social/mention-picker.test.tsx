@@ -56,8 +56,8 @@ describe('MentionPicker', () => {
     vitestVi.spyOn(apiClient, 'useUserSearch').mockReturnValue({
       data: {
         items: [
-          { id: 'u1', displayName: 'Huy Thành' },
-          { id: 'u2', displayName: 'Tuấn Anh' },
+          { id: 'u1', displayName: 'Huy Thành', username: 'huy_thanh' },
+          { id: 'u2', displayName: 'Tuấn Anh', username: 'tuan_anh' },
         ],
         page: 1,
         hasMore: false,
@@ -71,6 +71,9 @@ describe('MentionPicker', () => {
     );
     expect(html).toContain('Huy Thành');
     expect(html).toContain('Tuấn Anh');
+    // Hai người cùng tên vẫn chọn đúng nhờ @username hiện kèm.
+    expect(html).toContain('@huy_thanh');
+    expect(html).toContain('@tuan_anh');
     expect(html).toContain('data-tone=');
   });
 
@@ -78,8 +81,8 @@ describe('MentionPicker', () => {
     vitestVi.spyOn(apiClient, 'useUserSearch').mockReturnValue({
       data: {
         items: [
-          { id: 'u1', displayName: 'Huy Thành' },
-          { id: 'u2', displayName: 'Tuấn Anh' },
+          { id: 'u1', displayName: 'Huy Thành', username: 'huy_thanh' },
+          { id: 'u2', displayName: 'Tuấn Anh', username: 'tuan_anh' },
         ],
         page: 1,
         hasMore: false,
@@ -143,8 +146,8 @@ describe('MentionPicker', () => {
 
   describe('handleMentionPickerKeyDown (Tab / Enter / Esc)', () => {
     const users = [
-      { id: 'u1', displayName: 'Huy Thành' },
-      { id: 'u2', displayName: 'Tuấn Anh' },
+      { id: 'u1', displayName: 'Huy Thành', username: 'huy_thanh' },
+      { id: 'u2', displayName: 'Tuấn Anh', username: 'tuan_anh' },
     ];
 
     it('bấm Tab khi có người đang chọn sẽ chèn tag giống Enter và chặn chuyển focus', () => {
@@ -162,7 +165,7 @@ describe('MentionPicker', () => {
       expect(handled).toBe(true);
       expect(preventDefault).toHaveBeenCalledTimes(1);
       expect(stopPropagation).toHaveBeenCalledTimes(1);
-      expect(onSelect).toHaveBeenCalledWith({ id: 'u2', displayName: 'Tuấn Anh' });
+      expect(onSelect).toHaveBeenCalledWith({ id: 'u2', displayName: 'Tuấn Anh', username: 'tuan_anh' });
     });
 
     it('bấm Enter chèn đúng người đang có vệt chọn', () => {
@@ -177,7 +180,7 @@ describe('MentionPicker', () => {
 
       expect(handled).toBe(true);
       expect(preventDefault).toHaveBeenCalledTimes(1);
-      expect(onSelect).toHaveBeenCalledWith({ id: 'u1', displayName: 'Huy Thành' });
+      expect(onSelect).toHaveBeenCalledWith({ id: 'u1', displayName: 'Huy Thành', username: 'huy_thanh' });
     });
 
     it('khi danh sách rỗng hoặc bấm Shift+Tab thì không chặn Tab để chuyển focus bình thường', () => {

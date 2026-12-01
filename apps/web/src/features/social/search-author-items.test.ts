@@ -172,15 +172,15 @@ describe('buildAuthorExploreItems', () => {
 describe('deduplicateUsers', () => {
   it('loại bỏ người dùng trùng id giữa các trang và giữ thứ tự đầu tiên', () => {
     const users: UserSearchItemDto[] = [
-      { id: 'u-1', displayName: 'An' },
-      { id: 'u-2', displayName: 'Bảo' },
-      { id: 'u-1', displayName: 'An (trùng)' },
-      { id: 'u-3', displayName: 'Chi' },
+      { id: 'u-1', displayName: 'An', username: 'an' },
+      { id: 'u-2', displayName: 'Bảo', username: 'bao' },
+      { id: 'u-1', displayName: 'An (trùng)', username: 'an_trung' },
+      { id: 'u-3', displayName: 'Chi', username: 'chi' },
     ];
     expect(deduplicateUsers(users)).toEqual([
-      { id: 'u-1', displayName: 'An' },
-      { id: 'u-2', displayName: 'Bảo' },
-      { id: 'u-3', displayName: 'Chi' },
+      { id: 'u-1', displayName: 'An', username: 'an' },
+      { id: 'u-2', displayName: 'Bảo', username: 'bao' },
+      { id: 'u-3', displayName: 'Chi', username: 'chi' },
     ]);
   });
 });

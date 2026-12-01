@@ -8,4 +8,5 @@
 export interface UserSearchItemDto {
   id: string;
   displayName: string;
+  username: string;
 }
