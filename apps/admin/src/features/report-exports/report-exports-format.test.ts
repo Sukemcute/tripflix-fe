@@ -1,6 +1,8 @@
 import { HttpError } from '@tripflix/api-client';
+import { vi as copy } from '@tripflix/i18n';
 import { describe, expect, it } from 'vitest';
 import {
+  EXPORT_DATA_KINDS,
   exportPeriodRange,
   exportProgressLabel,
   exportRequestErrorMessage,
@@ -44,8 +46,16 @@ describe('xuất báo cáo (TF123)', () => {
 
   it('tiêu đề file theo loại và kỳ', () => {
     expect(exportTitle({ kind: 'booking_funnel', params: { from: '2026-11-01', to: '2026-11-30', rows: null } })).toBe(
-      'Phễu đặt chỗ từ Reels · 2026-11-01 → 2026-11-30',
+      'Phễu đặt chỗ từ Reels (từng sự kiện) · 2026-11-01 → 2026-11-30',
     );
+    expect(exportTitle({ kind: 'user_activity_summary', params: { from: '2026-11-01', to: '2026-11-30', rows: null } })).toBe(
+      'Hành vi người dùng (tổng hợp theo người) · 2026-11-01 → 2026-11-30',
+    );
+  });
+
+  it('mỗi loại báo cáo chọn được đều có nhãn tiếng Việt, cả bản tổng hợp', () => {
+    for (const kind of EXPORT_DATA_KINDS) expect(copy.reportExports.kinds[kind]).toBeTruthy();
+    expect(EXPORT_DATA_KINDS).toEqual(expect.arrayContaining(['booking_funnel_summary', 'user_activity_summary', 'ai_usage_summary']));
   });
 
   it('đọc 503, 429 kèm số giây chờ; 400; lỗi khác để màn hình báo chung', () => {

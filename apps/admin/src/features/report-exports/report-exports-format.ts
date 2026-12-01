@@ -8,7 +8,14 @@ const DAY_MS = 86_400_000;
 const VN_OFFSET_MS = 7 * 3_600_000;
 const count = new Intl.NumberFormat('vi-VN');
 
-export const EXPORT_DATA_KINDS = ['booking_funnel', 'user_activity', 'ai_usage'] as const;
+export const EXPORT_DATA_KINDS = [
+  'booking_funnel',
+  'booking_funnel_summary',
+  'user_activity',
+  'user_activity_summary',
+  'ai_usage',
+  'ai_usage_summary',
+] as const;
 export type ExportDataKind = (typeof EXPORT_DATA_KINDS)[number];
 export const EXPORT_PERIODS = ['last7', 'last30', 'last90', 'prevMonth'] as const;
 export type ExportPeriod = (typeof EXPORT_PERIODS)[number];
