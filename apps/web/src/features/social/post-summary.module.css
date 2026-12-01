@@ -192,21 +192,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Mỗi mục tóm tắt một khối: icon + nhãn màu, các ý là gạch đầu dòng. */
+/* Mỗi mục tóm tắt một dòng: icon màu thay cho nhãn chữ, các ý nối bằng dấu chấm, dài thì tự xuống dòng. */
 .reelSection {
   display: grid;
-  gap: 4px;
-}
-
-.root .reelSectionTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--accent);
+  grid-template-columns: 24px 1fr;
+  align-items: start;
+  gap: 8px;
 }
 
 .reelSectionIcon {
@@ -220,19 +211,23 @@
   color: var(--accent);
 }
 
-.reelItems {
+.reelSectionText {
   margin: 0;
-  padding: 0 0 0 30px;
-  display: grid;
-  gap: 2px;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.6;
+  padding-top: 1px;
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
 
-.reelItems li::marker {
-  color: var(--accent);
+/* Nhãn Khen/Chê chỉ cho trình đọc màn hình; mắt nhìn thấy icon. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .pros {
