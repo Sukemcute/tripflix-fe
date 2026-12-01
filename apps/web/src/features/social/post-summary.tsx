@@ -145,7 +145,8 @@ function SectionIcon({ kind }: { kind: SummarySectionKind }) {
 /**
  * Tóm tắt bình luận ở đầu panel bình luận Reels, cùng hành vi với mobile (TF44): tự tải, chỉ hiện khi đã có
  * bản tóm tắt; đang tải, chưa đủ bình luận hay lỗi thì không hiện gì. Mỗi mục (Khen, Chê, Khác với video) một
- * khối có icon, mỗi ý một dòng; thu gọn thì mỗi mục hiện {@link COLLAPSED_ITEMS} ý, bấm "Xem thêm" để đọc hết.
+ * dòng: icon thay cho nhãn chữ, các ý nối nhau bằng dấu chấm và tự xuống dòng khi dài; thu gọn thì mỗi mục hiện
+ * {@link COLLAPSED_ITEMS} ý, bấm "Xem thêm" để đọc hết.
  */
 export function ReelCommentSummary({ postId }: { postId: string }) {
   const { data: summary } = usePostSummary(postId, { autoLoad: true });
@@ -175,17 +176,15 @@ export function ReelCommentSummary({ postId }: { postId: string }) {
       {sections.map((section, i) =>
         section.kind ? (
           <div key={i} className={`${styles.reelSection} ${styles[section.kind]}`}>
-            <h3 className={styles.reelSectionTitle}>
-              <span className={styles.reelSectionIcon}>
-                <SectionIcon kind={section.kind} />
-              </span>
-              {SECTION_LABEL[section.kind]}
-            </h3>
-            <ul className={styles.reelItems}>
-              {(isExpanded ? section.items : section.items.slice(0, COLLAPSED_ITEMS)).map((item, j) => (
-                <li key={j}>{item}</li>
-              ))}
-            </ul>
+            <span className={styles.reelSectionIcon} aria-hidden="true">
+              <SectionIcon kind={section.kind} />
+            </span>
+            <p className={styles.reelSectionText}>
+              <span className={styles.srOnly}>{SECTION_LABEL[section.kind]}: </span>
+              {(isExpanded ? section.items : section.items.slice(0, COLLAPSED_ITEMS))
+                .map((item) => `${item}.`)
+                .join(' ')}
+            </p>
           </div>
         ) : (
           <p key={i} className={styles.reelText}>
