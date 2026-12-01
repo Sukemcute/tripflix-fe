@@ -189,15 +189,65 @@
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--color-ink);
-  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.reelTextClamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+/* Mỗi mục tóm tắt một khối: icon + nhãn màu, các ý là gạch đầu dòng. */
+.reelSection {
+  display: grid;
+  gap: 4px;
+}
+
+.root .reelSectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.reelSectionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.reelItems {
+  margin: 0;
+  padding: 0 0 0 30px;
+  display: grid;
+  gap: 2px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.reelItems li::marker {
+  color: var(--accent);
+}
+
+.pros {
+  --accent: var(--color-teal-ink);
+  --accent-soft: var(--color-teal-soft);
+}
+
+.cons {
+  --accent: var(--color-coral-ink);
+  --accent-soft: var(--color-coral-tint);
+}
+
+.gaps {
+  --accent: var(--color-ink);
+  --accent-soft: var(--color-sun);
 }
 
 .reelCompact .textAction {
