@@ -22,3 +22,10 @@
 ## Ảnh hưởng tới phần của người khác
 - Không đổi API hay dữ liệu. `packages/utils` và `packages/i18n` chỉ thêm mới.
 - Mobile (`apps/mobile/src/features/feed/post-summary.tsx`, Trang) chưa sửa, vẫn hiện như cũ; làm sau khi báo Trang.
+
+## Chỉnh lần 2 (nhánh `thanh/TF-tom-tat-gon-mot-doan`)
+- Bỏ nhãn chữ "Khen", "Chê", "Khác với video": icon màu đứng thay nhãn; nhãn vẫn còn cho trình đọc màn hình (chữ ẩn).
+- Bỏ gạch đầu dòng: các ý của một mục nối nhau bằng dấu chấm thành một đoạn, chỉ xuống dòng khi dài quá bề ngang.
+- Kiểm tra: `pnpm turbo run lint typecheck test --filter=@tripflix/web` thành công, web 582 test; không thêm cảnh báo lint ở file này.
+
+![Sau lần 2](after-reel-summary-gon.png)
