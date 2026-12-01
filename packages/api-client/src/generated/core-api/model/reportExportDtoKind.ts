@@ -11,5 +11,8 @@ export const ReportExportDtoKind = {
   booking_funnel: 'booking_funnel',
   user_activity: 'user_activity',
   ai_usage: 'ai_usage',
+  booking_funnel_summary: 'booking_funnel_summary',
+  user_activity_summary: 'user_activity_summary',
+  ai_usage_summary: 'ai_usage_summary',
   synthetic: 'synthetic',
 } as const;
