@@ -179,6 +179,9 @@ function allowed(path: string, method: string) {
   if (method === 'GET' && /^\/api\/analytics\/observability(?:\/traces(?:\/[a-f0-9]{32})?)?$/i.test(path)) return true;
   // Phễu đặt chỗ và sức khoẻ dây chuyền sự kiện (TF122): chỉ đọc, API tự chặn người không phải superadmin.
   if (method === 'GET' && (path === '/api/analytics/booking-funnel' || path === '/api/analytics/observability/pipeline')) return true;
+  // Xuất báo cáo chạy nền (TF123): xin xuất, danh sách, chi tiết, link tải. API tự chặn người không phải superadmin.
+  if (method === 'POST' && path === '/api/analytics/exports') return true;
+  if (method === 'GET' && /^\/api\/analytics\/exports(?:\/[0-9a-f-]{36}(?:\/download)?)?$/i.test(path)) return true;
   return !path.startsWith('/api/admin/auth/') &&
     (path.startsWith('/api/admin/') || path.startsWith('/api/v1/admin/'));
 }
